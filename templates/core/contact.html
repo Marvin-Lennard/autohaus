@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li aria-current="page">Kontakt</li></ol>
+    <span class="eyebrow">Kontakt &amp; Anfahrt</span>
+    <h1>Wir sind für Sie da</h1>
+    <p class="lead">Rufen Sie uns an, schreiben Sie uns oder vereinbaren Sie direkt online einen Termin.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-cards">
+      <div class="contact-card">
+        <h2>{{ site.company_name }}</h2>
+        <ul class="contact-lines">
+          <li>{% icon 'pin' 20 %}<span>{% if site.has_address %}{{ site.street }}<br>{{ site.postal_code }} {{ site.city }}{% else %}<span class="placeholder-note">Adresse im Verwaltungsbereich hinterlegen</span>{% endif %}</span></li>
+          {% if site.phone %}<li>{% icon 'phone' 20 %}<span>Verkauf: <a href="tel:{{ site.phone_link }}">{{ site.phone }}</a>{% if site.phone_workshop %}<br>Werkstatt: <a href="tel:{{ site.phone_workshop_link }}">{{ site.phone_workshop }}</a>{% endif %}</span></li>
+          {% else %}<li>{% icon 'phone' 20 %}<span class="placeholder-note">Telefonnummer hinterlegen</span></li>{% endif %}
+          {% if site.email %}<li>{% icon 'mail' 20 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          {% else %}<li>{% icon 'mail' 20 %}<span class="placeholder-note">E-Mail-Adresse hinterlegen</span></li>{% endif %}
+        </ul>
+        <div class="btn-row" style="margin-top:1.5rem">
+          <a class="btn btn--sm" href="{% url 'bookings:choose' %}">{% icon 'calendar' 16 %}Termin buchen</a>
+          {% if whatsapp_link %}<a class="btn btn--wa btn--sm" href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" data-wa>{% icon 'whatsapp' 16 %}WhatsApp</a>{% endif %}
+        </div>
+      </div>
+      <div class="contact-card">
+        <h2>Öffnungszeiten</h2>
+        {% if opening_hours.any %}
+          <h3 class="small" style="text-transform:uppercase;letter-spacing:.12em;color:var(--muted)">Verkauf</h3>
+          {% include "partials/hours.html" with rows=opening_hours.sales label="Verkauf" %}
+          <h3 class="small" style="text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:1.25rem">Werkstatt</h3>
+          {% include "partials/hours.html" with rows=opening_hours.workshop label="Werkstatt" %}
+        {% else %}<p><span class="placeholder-note">Öffnungszeiten im Verwaltungsbereich hinterlegen</span></p>{% endif %}
+      </div>
+    </div>
+
+    <div>
+      <h2>Schreiben Sie uns</h2>
+      <p class="muted">Wir antworten in der Regel innerhalb eines Werktags.</p>
+      <form class="form-card" method="post" novalidate data-once>
+        {% csrf_token %}
+        <div class="form-grid">
+          {% include "partials/form_meta.html" %}
+          {% include "partials/field.html" with field=form.topic span=True %}
+          {% include "partials/field.html" with field=form.first_name %}
+          {% include "partials/field.html" with field=form.last_name %}
+          {% include "partials/field.html" with field=form.email %}
+          {% include "partials/field.html" with field=form.phone %}
+          {% include "partials/field.html" with field=form.subject span=True %}
+          {% include "partials/field.html" with field=form.message span=True %}
+          {% include "partials/privacy_field.html" %}
+          <div class="span-2"><button class="btn" type="submit">Nachricht senden {% icon 'arrow' 18 'icon--arrow' %}</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" aria-labelledby="map-title">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Anfahrt</span><h2 id="map-title">So finden Sie uns</h2></div></div>
+    {% include "partials/map.html" %}
+  </div>
+</section>
+{% endblock %}

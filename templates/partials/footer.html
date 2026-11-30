@@ -1,0 +1,57 @@
+{% load site_tags %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <p class="brand footer-brand"><span class="brand-mark" aria-hidden="true">{{ site.company_name|slice:":1"|upper }}</span>{{ site.company_name }}</p>
+        {% if site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
+        <ul class="contact-lines" style="margin-top:1.25rem">
+          {% if site.has_address %}<li>{% icon 'pin' 18 %}<span>{{ site.street }}<br>{{ site.postal_code }} {{ site.city }}</span></li>
+          {% else %}<li>{% icon 'pin' 18 %}<span class="placeholder-note">Adresse im Verwaltungsbereich hinterlegen</span></li>{% endif %}
+          {% if site.phone %}<li>{% icon 'phone' 18 %}<a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></li>{% endif %}
+          {% if site.email %}<li>{% icon 'mail' 18 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        </ul>
+        {% with links=site.social_links %}{% if links %}
+          <div class="social">{% for l in links %}<a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.name }}</a>{% endfor %}</div>
+        {% endif %}{% endwith %}
+      </div>
+      <div>
+        <h2>Fahrzeuge</h2>
+        <ul>
+          <li><a href="{% url 'vehicles:list' %}">Alle Fahrzeuge</a></li>
+          <li><a href="{% url 'vehicles:list' %}?zustand=neu">Neuwagen</a></li>
+          <li><a href="{% url 'vehicles:list' %}?zustand=gebraucht">Gebrauchtwagen</a></li>
+          <li><a href="{% url 'bookings:sales' %}">Probefahrt vereinbaren</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Werkstatt</h2>
+        <ul>
+          <li><a href="{% url 'workshop:index' %}">Werkstatt &amp; Service</a></li>
+          {% for s in nav_services|slice:":5" %}<li><a href="{% url 'workshop:detail' s.slug %}">{{ s.name }}</a></li>{% endfor %}
+          <li><a href="{% url 'bookings:workshop' %}">Werkstatttermin anfragen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Öffnungszeiten</h2>
+        {% if opening_hours.any %}
+          <p style="color:#fff;margin-bottom:.4rem;font-weight:500">Verkauf</p>
+          <ul>{% for row in opening_hours.sales %}{% if not row.closed %}<li>{{ row.short }}: {{ row.times }}</li>{% endif %}{% endfor %}</ul>
+          <p style="color:#fff;margin:1rem 0 .4rem;font-weight:500">Werkstatt</p>
+          <ul>{% for row in opening_hours.workshop %}{% if not row.closed %}<li>{{ row.short }}: {{ row.times }}</li>{% endif %}{% endfor %}</ul>
+        {% else %}
+          <p><span class="placeholder-note">Öffnungszeiten im Verwaltungsbereich hinterlegen</span></p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{ current_year }} {{ site.company_name }}</span>
+      <nav aria-label="Rechtliches">
+        <a href="{% url 'core:impressum' %}">Impressum</a>
+        <a href="{% url 'core:privacy' %}">Datenschutz</a>
+        <button class="link-button" type="button" data-consent-open>Cookie-Einstellungen</button>
+        <a href="{% url 'dashboard:home' %}" rel="nofollow">Verwaltung</a>
+      </nav>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,16 @@
+{% autoescape off %}Guten Tag {{ inquiry.first_name }} {{ inquiry.last_name }},
+
+vielen Dank für Ihre Nachricht. Wir haben Ihre {{ inquiry.get_kind_display }} erhalten und melden uns schnellstmöglich bei Ihnen.
+{% if inquiry.vehicle_label %}
+Fahrzeug: {{ inquiry.vehicle_label }}{% endif %}{% if inquiry.service_label %}
+Leistung: {{ inquiry.service_label }}{% endif %}
+Betreff:  {{ inquiry.subject }}
+
+Freundliche Grüße
+{{ site.company_name }}
+{% if site.address_line %}{{ site.address_line }}
+{% endif %}{% if site.phone %}Tel. {{ site.phone }}
+{% endif %}{{ SITE_URL }}
+
+Diese E-Mail wurde automatisch erstellt.
+{% endautoescape %}

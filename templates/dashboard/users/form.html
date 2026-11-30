@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Benutzer{% endblock %}
+{% block content %}
+<div class="dash-top"><div><p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:users' %}">← Benutzer</a></p><h1>{% if edit_user %}{{ edit_user.username }} bearbeiten{% else %}Neuen Benutzer anlegen{% endif %}</h1></div></div>
+<form class="card" method="post" novalidate style="max-width:760px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="form-grid">
+    {% include "partials/field.html" with field=form.username %}
+    {% include "partials/field.html" with field=form.email %}
+    {% include "partials/field.html" with field=form.first_name %}
+    {% include "partials/field.html" with field=form.last_name %}
+    {% include "partials/field.html" with field=form.role span=True %}
+    {% include "partials/field.html" with field=form.password1 %}
+    {% include "partials/field.html" with field=form.password2 %}
+    {% include "partials/field.html" with field=form.is_active span=True %}
+    <div class="span-2"><button class="btn" type="submit">Speichern</button></div>
+  </div>
+</form>
+{% endblock %}

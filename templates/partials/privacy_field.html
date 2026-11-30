@@ -1,0 +1,7 @@
+{% with field=form.privacy %}
+<div class="field span-2{% if field.errors %} has-error{% endif %}">
+  <label class="check">{{ field }} <span>Ich habe die <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage einverstanden. <span class="req">*</span></span></label>
+  {% for e in field.errors %}<small class="error" role="alert">{{ e }}</small>{% endfor %}
+</div>
+{% endwith %}
+<p class="form-note span-2">Pflichtfelder sind mit * gekennzeichnet. Ihre Angaben werden ausschließlich zur Bearbeitung Ihrer Anfrage verwendet.</p>

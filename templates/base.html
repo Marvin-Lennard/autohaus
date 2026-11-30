@@ -1,0 +1,120 @@
+{% load static site_tags %}<!doctype html>
+<html lang="de" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ meta_title|default:site.company_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ meta_description|default:site.meta_description }}{% endblock %}">
+  {% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}{% if page.number > 1 %}?seite={{ page.number }}{% endif %}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="{{ site.company_name }}">
+  <meta property="og:title" content="{{ meta_title|default:site.company_name }}">
+  <meta property="og:description" content="{{ meta_description|default:site.meta_description }}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% elif site.hero_image %}<meta property="og:image" content="{{ SITE_URL }}{{ site.hero_image.url }}">{% endif %}
+  <meta name="theme-color" content="#141518">
+  <link rel="preload" href="{% static 'fonts/inter-var.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/manrope-var.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  {% for item in json_ld %}{% json_ld item %}{% endfor %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if is_home %}is-home{% endif %} {% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.company_name }} – Startseite">
+        {% if site.logo %}
+          <img class="brand-dark" src="{{ site.logo.url }}" alt="{{ site.company_name }}" width="160" height="40">
+          <img class="brand-light" src="{% if site.logo_light %}{{ site.logo_light.url }}{% else %}{{ site.logo.url }}{% endif %}" alt="" width="160" height="40">
+        {% else %}
+          <span class="brand-mark" aria-hidden="true">{{ site.company_name|slice:":1"|upper }}</span>
+          <span>{{ site.company_name }}</span>
+        {% endif %}
+      </a>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        {% with p=request.path %}
+        <ul>
+          <li><a href="{% url 'vehicles:list' %}" {% if p|slice:':11' == '/fahrzeuge/' %}aria-current="page"{% endif %}>Fahrzeuge</a></li>
+          <li><a href="{% url 'workshop:index' %}" {% if p|slice:':11' == '/werkstatt/' %}aria-current="page"{% endif %}>Werkstatt &amp; Service</a></li>
+          <li><a href="{% url 'core:about' %}" {% if p == '/ueber-uns/' %}aria-current="page"{% endif %}>Über uns</a></li>
+          <li><a href="{% url 'core:contact' %}" {% if p == '/kontakt/' %}aria-current="page"{% endif %}>Kontakt</a></li>
+        </ul>
+        {% endwith %}
+      </nav>
+      <div class="header-cta">
+        {% if site.phone %}<a class="header-phone" href="tel:{{ site.phone_link }}">{% icon 'phone' 18 %}{{ site.phone }}</a>{% endif %}
+        <a class="btn btn--accent btn--sm" href="{% url 'bookings:choose' %}">{% icon 'calendar' 18 %}Termin vereinbaren</a>
+      </div>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav">
+        {% icon 'menu' 26 %}<span class="sr-only">Menü öffnen</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Menü">
+    <div class="mobile-nav__top">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">{{ site.company_name|slice:":1"|upper }}</span>{{ site.company_name }}</span>
+      <button class="nav-toggle" style="display:inline-flex" type="button" data-nav-close>{% icon 'close' 26 %}<span class="sr-only">Menü schließen</span></button>
+    </div>
+    <ul>
+      <li><a href="{% url 'vehicles:list' %}">Fahrzeuge {% icon 'chevron' %}</a></li>
+      <li><a href="{% url 'workshop:index' %}">Werkstatt &amp; Service {% icon 'chevron' %}</a>
+        {% if nav_services %}<ul class="sub">{% for s in nav_services %}<li><a href="{% url 'workshop:detail' s.slug %}">{{ s.name }}</a></li>{% endfor %}</ul>{% endif %}
+      </li>
+      <li><a href="{% url 'core:about' %}">Über uns {% icon 'chevron' %}</a></li>
+      <li><a href="{% url 'core:contact' %}">Kontakt &amp; Anfahrt {% icon 'chevron' %}</a></li>
+    </ul>
+    <div class="mobile-nav__foot">
+      <a class="btn btn--accent btn--block" href="{% url 'bookings:choose' %}">{% icon 'calendar' 18 %}Termin vereinbaren</a>
+      {% if site.phone %}<a class="btn btn--ghost-light btn--block" href="tel:{{ site.phone_link }}">{% icon 'phone' 18 %}{{ site.phone }}</a>{% endif %}
+    </div>
+  </div>
+
+  <main id="main">
+    {% if messages %}
+      <div class="container" style="padding-top:1.5rem">
+        {% for m in messages %}<div class="notice {% if m.tags == 'success' %}notice--success{% elif m.tags == 'warning' or m.tags == 'error' %}notice--warn{% endif %}" role="status">{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  {% block whatsapp %}
+    {% if whatsapp_link or whatsapp_default_url %}
+      <a class="wa-float" href="{% firstof whatsapp_link whatsapp_default_url %}" target="_blank" rel="noopener noreferrer" data-wa aria-label="Per WhatsApp schreiben">
+        {% icon 'whatsapp' 26 %}<span>WhatsApp</span>
+      </a>
+    {% endif %}
+  {% endblock %}
+
+  <dialog class="dialog" id="wa-dialog" aria-labelledby="wa-dialog-title">
+    <div class="dialog__body">
+      <h2 id="wa-dialog-title">Weiter zu WhatsApp?</h2>
+      <p>Sie verlassen unsere Website. WhatsApp ist ein Dienst der WhatsApp Ireland Ltd. (Meta). Beim Öffnen des Chats werden Daten an WhatsApp übermittelt. Details finden Sie in unserer <a href="{% url 'core:privacy' %}">Datenschutzerklärung</a>.</p>
+      <label class="check" style="margin-bottom:1.25rem"><input type="checkbox" data-wa-remember> Hinweis künftig nicht mehr anzeigen</label>
+      <div class="btn-row">
+        <a class="btn btn--wa" href="#" target="_blank" rel="noopener noreferrer" data-wa-continue>{% icon 'whatsapp' 18 %}Weiter zu WhatsApp</a>
+        <button class="btn btn--outline" type="button" data-dialog-close>Abbrechen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="consent-bar" id="consent-bar" role="region" aria-label="Datenschutz-Einstellungen" hidden>
+    <p>Wir verwenden nur technisch notwendige Cookies. Externe Inhalte wie Google Maps laden wir erst nach Ihrer Einwilligung. Mehr in der <a href="{% url 'core:privacy' %}">Datenschutzerklärung</a>.</p>
+    <div class="btn-row">
+      <button class="btn btn--ghost-light btn--sm" type="button" data-consent="necessary">Nur notwendige</button>
+      <button class="btn btn--accent btn--sm" type="button" data-consent="all">Externe Medien erlauben</button>
+    </div>
+  </div>
+
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

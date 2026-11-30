@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block title %}Fahrzeug nicht mehr verfügbar – {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container done-card">
+    <div class="icon-circle">{% icon 'car' 32 %}</div>
+    <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Dieses Fahrzeug ist bereits verkauft</h1>
+    <p class="lead" style="margin-inline:auto">Der {{ vehicle.full_title }} hat einen neuen Besitzer gefunden. Entdecken Sie unsere aktuellen Angebote oder lassen Sie sich persönlich beraten.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <a class="btn" href="{% url 'vehicles:list' %}?marke={{ vehicle.make|urlencode }}">Ähnliche Fahrzeuge ansehen</a>
+      <a class="btn btn--outline" href="{% url 'core:contact' %}?thema=sales">Suchauftrag senden</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

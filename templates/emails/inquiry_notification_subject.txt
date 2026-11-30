@@ -1,0 +1,1 @@
+{% autoescape off %}[{{ inquiry.get_department_display }}] Neue {{ inquiry.get_kind_display }}: {{ inquiry.subject }}{% endautoescape %}

@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Löschen{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>{{ title|default:"Eintrag löschen" }}</h1></div></div>
+<form class="card" method="post" style="max-width:620px">
+  {% csrf_token %}
+  <p>Möchten Sie <strong>{{ object }}</strong> wirklich dauerhaft löschen?</p>
+  {% if hint %}<p class="help-box">{{ hint }}</p>{% endif %}
+  <div class="btn-row"><button class="btn" type="submit" style="--btn-bg:var(--danger);--btn-bd:var(--danger)">Endgültig löschen</button><a class="btn btn--outline" href="{{ cancel_url }}">Abbrechen</a></div>
+</form>
+{% endblock %}

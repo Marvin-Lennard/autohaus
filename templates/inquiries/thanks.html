@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block title %}Vielen Dank – {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container done-card">
+    <div class="icon-circle">{% icon 'check' 34 %}</div>
+    <h1 style="font-size:clamp(1.9rem,3.6vw,2.8rem)">Vielen Dank für Ihre Nachricht</h1>
+    <p class="lead" style="margin-inline:auto">Ihre {{ data.kind }} ist bei uns eingegangen. Wir melden uns schnellstmöglich bei Ihnen.</p>
+    {% if data.email %}
+      {% if data.mail_ok %}<p class="muted">Eine Eingangsbestätigung wurde an Ihre E-Mail-Adresse gesendet.</p>
+      {% else %}<div class="notice notice--warn">Ihre Anfrage wurde gespeichert, die Eingangsbestätigung per E-Mail konnte jedoch nicht versendet werden.</div>{% endif %}
+    {% endif %}
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <a class="btn" href="{% url 'core:home' %}">Zur Startseite</a>
+      {% if data.department == 'workshop' %}<a class="btn btn--outline" href="{% url 'bookings:workshop' %}">Werkstatttermin anfragen</a>{% else %}<a class="btn btn--outline" href="{% url 'vehicles:list' %}">Weitere Fahrzeuge ansehen</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

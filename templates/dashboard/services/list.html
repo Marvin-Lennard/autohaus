@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Werkstattleistungen{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div><h1>Werkstattleistungen</h1><p>Nur aktivierte Leistungen mit mindestens einer angebotenen Einzelleistung erscheinen auf der Website.</p></div>
+  {% if perms.workshop.add_servicecategory %}<a class="btn btn--sm" href="{% url 'dashboard:service_add' %}">{% icon 'tool' 16 %}Leistung anlegen</a>{% endif %}
+</div>
+<div class="notice">Die vorbereiteten Leistungen sind Vorschläge und standardmäßig <strong>nicht öffentlich</strong>. Bitte Texte prüfen, nur tatsächlich angebotene Einzelleistungen aktivieren und dann die Kategorie freigeben.</div>
+<div class="card" style="padding:0">
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Leistung</th><th>Einzelleistungen</th><th>Website</th><th class="actions">Aktionen</th></tr></thead>
+    <tbody>{% for c in categories %}
+      <tr>
+        <td><a href="{% url 'dashboard:service_edit' c.pk %}">{{ c.name }}</a><br><span class="small muted">/werkstatt/{{ c.slug }}/</span></td>
+        <td>{{ c.active_count }} von {{ c.item_count }} angeboten</td>
+        <td>{% if c.is_active and c.active_count %}<span class="pill pill--on">Öffentlich</span>{% elif c.is_active %}<span class="pill pill--in_bearbeitung">Aktiv, aber keine Einzelleistung</span>{% else %}<span class="pill pill--off">Ausgeblendet</span>{% endif %}</td>
+        <td class="actions">
+          {% if perms.workshop.change_servicecategory %}
+          <form method="post" action="{% url 'dashboard:service_toggle' c.pk %}">{% csrf_token %}<button class="btn btn--outline btn--sm" type="submit">{% if c.is_active %}Ausblenden{% else %}Aktivieren{% endif %}</button></form>
+          <a class="icon-btn" href="{% url 'dashboard:service_edit' c.pk %}" aria-label="Bearbeiten" title="Bearbeiten">{% icon 'edit' 16 %}</a>
+          {% endif %}
+          <a class="icon-btn" href="{{ c.get_absolute_url }}" target="_blank" rel="noopener" aria-label="Vorschau" title="Vorschau">{% icon 'eye' 16 %}</a>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="empty">Noch keine Leistungen angelegt.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

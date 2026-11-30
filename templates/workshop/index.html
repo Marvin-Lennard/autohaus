@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero{% if site.workshop_image %} page-hero--image{% endif %}" style="padding-block:clamp(4.5rem,11vw,9rem)">
+  {% if site.workshop_image %}<div class="page-hero__media" aria-hidden="true"><img src="{{ site.workshop_image.url }}" alt=""></div>{% endif %}
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li aria-current="page">Werkstatt &amp; Service</li></ol>
+    <span class="eyebrow">Kfz-Werkstatt{% if site.city %} in {{ site.city }}{% endif %}</span>
+    <h1>{{ site.workshop_title }}</h1>
+    {% if site.workshop_intro %}<p class="lead">{{ site.workshop_intro }}</p>{% endif %}
+    <div class="btn-row" style="margin-top:2rem">
+      <a class="btn btn--accent" href="{% url 'bookings:workshop' %}">{% icon 'calendar' 18 %}Werkstatttermin vereinbaren</a>
+      {% if site.phone_workshop_display %}<a class="btn btn--ghost-light" href="tel:{{ site.phone_workshop_link }}">{% icon 'phone' 18 %}{{ site.phone_workshop_display }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ws-services">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Unsere Leistungen</span><h2 id="ws-services">Was wir für Ihr Fahrzeug tun</h2>
+        <p class="lead">Für alle Marken – ob bei uns gekauft oder nicht.</p></div>
+    </div>
+    {% if categories %}
+      <div class="service-grid">
+        {% for c in categories %}
+          <a class="service-card reveal" href="{{ c.get_absolute_url }}">
+            <span class="service-card__icon">{% icon c.icon 24 %}</span>
+            <h3>{{ c.name }}</h3>
+            <p>{{ c.short_description|truncatechars:120 }}</p>
+            {% if c.public_items %}<ul class="facts" style="margin:.25rem 0 0;display:grid;gap:.2rem">{% for i in c.public_items|slice:":4" %}<li>{% icon 'check' 14 %}{{ i.name }}</li>{% endfor %}</ul>{% endif %}
+            <span class="link-arrow">Details &amp; Termin {% icon 'arrow' 16 %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">{% icon 'tool' 40 %}<h3>Unser Leistungsangebot wird gerade aktualisiert</h3><p class="muted">Sprechen Sie uns gern direkt an – wir helfen Ihnen weiter.</p><a class="btn btn--outline" href="{% url 'core:contact' %}?thema=workshop">Werkstatt kontaktieren</a></div>
+    {% endif %}
+  </div>
+</section>
+
+{% if steps %}
+<section class="section section--dark" aria-labelledby="ws-process">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Serviceablauf</span><h2 id="ws-process">So einfach geht's</h2></div></div>
+    <ol class="steps">{% for s in steps %}<li class="reveal"><h3>{{ s.title }}</h3><p>{{ s.text }}</p></li>{% endfor %}</ol>
+  </div>
+</section>
+{% endif %}
+
+{% if highlights %}
+<section class="section" aria-labelledby="ws-adv">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Ihre Vorteile</span><h2 id="ws-adv">Warum unsere Werkstatt</h2></div></div>
+    <div class="highlights">{% for h in highlights %}<div class="highlight reveal">{% icon h.icon 28 %}<h3>{{ h.title }}</h3><p>{{ h.text }}</p></div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if team %}
+<section class="section section--mist" aria-labelledby="ws-team">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Team</span><h2 id="ws-team">Die Menschen hinter dem Service</h2></div></div>
+    <div class="team-grid">
+      {% for m in team %}<div class="team-card reveal">{% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy">{% else %}<div class="team-fallback">{% icon 'user' 48 %}</div>{% endif %}<h3>{{ m.name }}</h3>{% if m.position %}<p>{{ m.position }}</p>{% endif %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="ws-contact">
+  <div class="container cta-band">
+    <div>
+      <span class="eyebrow">Kontakt Werkstatt</span>
+      <h2 id="ws-contact">Termin anfragen – wir melden uns zur Bestätigung</h2>
+      <p class="lead">Wählen Sie Ihren Wunschtermin online. Nach Prüfung bestätigen wir den Termin verbindlich.</p>
+      <ul class="contact-lines" style="margin-top:1.5rem">
+        {% if site.phone_workshop_display %}<li>{% icon 'phone' 20 %}<a href="tel:{{ site.phone_workshop_link }}">{{ site.phone_workshop_display }}</a></li>{% endif %}
+        {% if whatsapp_link %}<li>{% icon 'whatsapp' 20 %}<a href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" data-wa>WhatsApp-Nachricht an die Werkstatt</a></li>{% endif %}
+      </ul>
+      {% if opening_hours.any %}<div style="max-width:24rem;margin-top:1.5rem">{% include "partials/hours.html" with rows=opening_hours.workshop label="Werkstatt" %}</div>{% endif %}
+    </div>
+    <div class="cta-band__actions">
+      <a class="btn btn--accent btn--block" href="{% url 'bookings:workshop' %}">{% icon 'calendar' 18 %}Werkstatttermin vereinbaren</a>
+      <a class="btn btn--outline btn--block" href="{% url 'core:contact' %}?thema=workshop">{% icon 'mail' 18 %}Nachricht an die Werkstatt</a>
+      {% if vehicle_count %}<a class="btn btn--outline btn--block" href="{% url 'vehicles:list' %}">{% icon 'car' 18 %}Zur Fahrzeugbörse ({{ vehicle_count }})</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

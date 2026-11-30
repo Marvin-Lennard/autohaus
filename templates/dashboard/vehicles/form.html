@@ -1,0 +1,102 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}{% if vehicle %}{{ vehicle.full_title }}{% else %}Neues Fahrzeug{% endif %}{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div>
+    <p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:vehicles' %}">← Fahrzeuge</a></p>
+    <h1>{% if vehicle %}{{ vehicle.full_title }}{% else %}Neues Fahrzeug anlegen{% endif %}</h1>
+    {% if vehicle %}<p><span class="pill pill--{{ vehicle.status }}">{{ vehicle.get_status_display }}</span> · zuletzt geändert {{ vehicle.updated_at|date:"d.m.Y H:i" }}</p>{% endif %}
+  </div>
+  {% if vehicle %}<div class="btn-row">
+    <a class="btn btn--outline btn--sm" href="{{ vehicle.get_absolute_url }}" target="_blank" rel="noopener">{% icon 'eye' 16 %}{% if vehicle.is_public %}Ansehen{% else %}Vorschau{% endif %}</a>
+    {% if perms.vehicles.delete_vehicle %}<a class="btn btn--outline btn--sm" href="{% url 'dashboard:vehicle_delete' vehicle.pk %}">{% icon 'trash' 16 %}Löschen</a>{% endif %}
+  </div>{% endif %}
+</div>
+
+{% if vehicle and vehicle.consumption_missing_warning %}<div class="notice notice--warn">Für Neuwagen sind Angaben zu Kraftstoff-/Stromverbrauch, CO₂-Emissionen und CO₂-Klasse in der Regel Pflicht (Pkw-EnVKV). Bitte im Abschnitt „Verbrauch &amp; Emissionen“ ergänzen.</div>{% endif %}
+
+<div class="grid-main-side">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% if form.errors %}<div class="form-errors">Bitte prüfen Sie die markierten Felder.</div>{% endif %}
+    {% for title, fields in form.fieldsets %}
+      <fieldset class="fieldset">
+        <legend>{{ title }}</legend>
+        {% if forloop.counter == 6 %}<p class="help-box" style="margin-top:0">Eine Angabe pro Zeile, z. B. „Sitzheizung“. Die Einträge erscheinen als Liste auf der Fahrzeugseite.</p>{% endif %}
+        <div class="form-grid {% if forloop.counter == 2 or forloop.counter == 3 or forloop.counter == 4 %}form-grid--3{% endif %}">
+          {% for field in fields %}{% include "partials/field.html" %}{% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <div class="sticky-actions">
+      <button class="btn" type="submit">Speichern</button>
+      {% if not vehicle %}<button class="btn btn--outline" type="submit" name="_add_images" value="1">Speichern &amp; Bilder hinzufügen</button>{% endif %}
+      <a class="btn btn--outline" href="{% url 'dashboard:vehicles' %}">Abbrechen</a>
+    </div>
+  </form>
+
+  <aside>
+    {% if vehicle %}
+    <section class="card" id="bilder">
+      <h2>Bilder ({{ images|length }})</h2>
+      {% if perms.vehicles.add_vehicleimage %}
+      <form class="upload-zone" method="post" enctype="multipart/form-data" action="{% url 'dashboard:vehicle_images_upload' vehicle.pk %}" data-upload-zone>
+        {% csrf_token %}
+        {% icon 'upload' 28 %}
+        <p class="small" style="margin:.5rem 0">Bilder hierher ziehen oder auswählen<br><span class="muted">JPG, PNG, WebP · werden automatisch optimiert</span></p>
+        <input type="file" name="images" multiple accept="image/jpeg,image/png,image/webp" required>
+        <button class="btn btn--sm" type="submit" style="margin-top:.75rem">Hochladen</button>
+      </form>
+      {% endif %}
+      {% if images %}
+        <p class="small muted" style="margin:1rem 0 .5rem">Reihenfolge per Drag &amp; Drop oder Pfeiltasten ändern. Das erste Bild ist das Hauptbild.</p>
+        <div class="img-manager" data-sortable data-sort-url="{% url 'dashboard:vehicle_images_sort' vehicle.pk %}" style="grid-template-columns:1fr 1fr">
+          {% for img in images %}
+          <div class="img-tile" draggable="true" data-id="{{ img.pk }}">
+            <div class="img-tile__media"><img src="{{ img.thumbnail.url|default:img.image.url }}" alt="{{ img.alt }}">{% if img.is_main %}<span class="pill pill--on main-flag">Hauptbild</span>{% endif %}</div>
+            <div class="img-tile__bar">
+              <form method="post" action="{% url 'dashboard:vehicle_image_action' img.pk %}">{% csrf_token %}
+                <button class="icon-btn" name="action" value="up" aria-label="Nach vorne" title="Nach vorne">{% icon 'chevron' 14 'rot-180' %}</button>
+                <button class="icon-btn" name="action" value="down" aria-label="Nach hinten" title="Nach hinten">{% icon 'chevron' 14 %}</button>
+                {% if not img.is_main %}<button class="icon-btn" name="action" value="main" aria-label="Als Hauptbild" title="Als Hauptbild festlegen">{% icon 'star' 14 %}</button>{% endif %}
+                {% if perms.vehicles.delete_vehicleimage %}<button class="icon-btn icon-btn--danger" name="action" value="delete" aria-label="Löschen" title="Löschen" data-confirm="Bild wirklich löschen?">{% icon 'trash' 14 %}</button>{% endif %}
+              </form>
+            </div>
+            <form method="post" action="{% url 'dashboard:vehicle_image_action' img.pk %}" style="padding:0 .5rem .5rem;display:flex;gap:.25rem">{% csrf_token %}
+              <input type="hidden" name="action" value="alt">
+              <input type="text" name="alt_text" value="{{ img.alt_text }}" placeholder="Bildbeschreibung" aria-label="Bildbeschreibung (Alt-Text)" style="min-height:32px;font-size:.8rem;padding:.25rem .5rem">
+              <button class="icon-btn" type="submit" aria-label="Beschreibung speichern" title="Speichern">{% icon 'check' 14 %}</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}<p class="empty small">Noch keine Bilder.</p>{% endif %}
+    </section>
+    {% if perms.vehicles.change_vehicle %}
+    <section class="card">
+      <h2>Schnellaktionen</h2>
+      <form method="post" action="{% url 'dashboard:vehicle_quick' vehicle.pk %}" style="display:grid;gap:.5rem">{% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'dashboard:vehicle_edit' vehicle.pk %}">
+        {% if vehicle.status != 'veroeffentlicht' %}<button class="btn btn--sm" name="action" value="publish">Veröffentlichen</button>{% endif %}
+        {% if vehicle.status != 'reserviert' %}<button class="btn btn--outline btn--sm" name="action" value="reserve">Als reserviert markieren</button>{% endif %}
+        {% if vehicle.status != 'verkauft' %}<button class="btn btn--outline btn--sm" name="action" value="sold">Als verkauft markieren</button>{% endif %}
+        {% if vehicle.status != 'deaktiviert' %}<button class="btn btn--outline btn--sm" name="action" value="deactivate">Deaktivieren</button>{% endif %}
+        <button class="btn btn--outline btn--sm" name="action" value="feature">{% if vehicle.is_featured %}Hervorhebung entfernen{% else %}Als besonderes Angebot hervorheben{% endif %}</button>
+      </form>
+    </section>
+    {% endif %}
+    {% else %}
+    <section class="card"><h2>Bilder</h2><p class="small muted">Bilder können nach dem ersten Speichern hochgeladen werden.</p></section>
+    {% endif %}
+    <section class="card help-box">
+      <strong>Hinweise</strong>
+      <ul style="padding-left:1.1rem;margin:.5rem 0 0">
+        <li>Nur Status „Veröffentlicht“ und „Reserviert“ sind öffentlich sichtbar.</li>
+        <li>Verkaufte Fahrzeuge verschwinden automatisch aus den Angeboten.</li>
+        <li>Neuwagen: Verbrauch, CO₂ und CO₂-Klasse angeben.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

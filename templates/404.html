@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Seite nicht gefunden{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container done-card">
+    <p class="eyebrow">Fehler 404</p>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Diese Seite existiert nicht (mehr)</h1>
+    <p class="lead" style="margin-inline:auto">Vielleicht wurde das Angebot entfernt oder die Adresse hat sich geändert.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <a class="btn" href="{% url 'core:home' %}">Zur Startseite</a>
+      <a class="btn btn--outline" href="{% url 'vehicles:list' %}">Fahrzeuge</a>
+      <a class="btn btn--outline" href="{% url 'workshop:index' %}">Werkstatt</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

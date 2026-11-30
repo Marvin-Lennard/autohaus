@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero{% if site.about_image %} page-hero--image{% endif %}" style="padding-block:clamp(4.5rem,11vw,9rem)">
+  {% if site.about_image %}<div class="page-hero__media" aria-hidden="true"><img src="{{ site.about_image.url }}" alt=""></div>{% endif %}
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li aria-current="page">Über uns</li></ol>
+    <span class="eyebrow">{{ site.company_name }}{% if site.founded_year %} · seit {{ site.founded_year|stringformat:"d" }}{% endif %}</span>
+    <h1>{{ site.about_title }}</h1>
+    {% if site.tagline %}<p class="lead">{{ site.tagline }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container media-text">
+    <div class="prose reveal"><p style="font-size:1.1rem;color:var(--graphite)">{{ site.about_text|linebreaksbr }}</p></div>
+    <div class="media-text__media reveal">{% if site.about_image %}<img src="{{ site.about_image.url }}" alt="{{ site.company_name }}" loading="lazy">{% else %}<div class="media-fallback">{% icon 'image' 48 %}</div>{% endif %}</div>
+  </div>
+</section>
+
+<section class="split" aria-label="Unsere Geschäftsbereiche">
+  <a class="split__item split__item--plain" href="{% url 'vehicles:list' %}">
+    <div class="split__content"><span class="eyebrow">Fahrzeughandel</span><h2>Ihr nächstes Fahrzeug</h2><p>Neu- und Gebrauchtwagen mit persönlicher Beratung.</p><span class="link-arrow">Fahrzeuge ansehen {% icon 'arrow' 18 %}</span></div>
+  </a>
+  <a class="split__item split__item--plain" href="{% url 'workshop:index' %}">
+    <div class="split__content"><span class="eyebrow">Werkstatt &amp; Service</span><h2>{{ site.workshop_title }}</h2><p>{{ site.workshop_intro|truncatechars:140 }}</p><span class="link-arrow">Zur Werkstatt {% icon 'arrow' 18 %}</span></div>
+  </a>
+</section>
+
+{% if highlights %}
+<section class="section"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Wofür wir stehen</span><h2>Unsere Werte</h2></div></div>
+  <div class="highlights">{% for h in highlights %}<div class="highlight reveal">{% icon h.icon 28 %}<h3>{{ h.title }}</h3><p>{{ h.text }}</p></div>{% endfor %}</div>
+</div></section>
+{% endif %}
+
+{% if team %}
+<section class="section section--mist"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Team</span><h2>Ihre Ansprechpartner</h2></div></div>
+  <div class="team-grid">
+    {% for m in team %}<div class="team-card reveal">{% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy">{% else %}<div class="team-fallback">{% icon 'user' 48 %}</div>{% endif %}<h3>{{ m.name }}</h3>{% if m.position %}<p>{{ m.position }}{% if m.department %} · {{ m.get_department_display }}{% endif %}</p>{% endif %}{% if m.bio %}<p>{{ m.bio }}</p>{% endif %}</div>{% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+<section class="section section--dark"><div class="container cta-band">
+  <div><span class="eyebrow">Besuchen Sie uns</span><h2>Wir freuen uns auf Sie</h2>{% if site.has_address %}<p class="lead">{{ site.address_line }}</p>{% endif %}</div>
+  <div class="cta-band__actions"><a class="btn btn--accent btn--block" href="{% url 'bookings:choose' %}">Termin vereinbaren</a><a class="btn btn--ghost-light btn--block" href="{% url 'core:contact' %}">Kontakt &amp; Anfahrt</a></div>
+</div></section>
+{% endblock %}

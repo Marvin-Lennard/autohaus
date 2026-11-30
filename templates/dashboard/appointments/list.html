@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Termine{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Termine</h1><p>Online-Buchungen und Terminanfragen{% if depts|length == 1 %} · {% if 'sales' in depts %}Fahrzeugverkauf{% else %}Werkstatt{% endif %}{% endif %}</p></div></div>
+
+<nav class="tabs" aria-label="Ansicht">
+  <a href="?ansicht=offen" {% if view == 'offen' %}aria-current="page"{% endif %}>Offene Anfragen</a>
+  <a href="?ansicht=heute" {% if view == 'heute' %}aria-current="page"{% endif %}>Heute</a>
+  <a href="?ansicht=anstehend" {% if view == 'anstehend' %}aria-current="page"{% endif %}>Anstehend</a>
+  <a href="?ansicht=vergangen" {% if view == 'vergangen' %}aria-current="page"{% endif %}>Vergangen</a>
+  <a href="?ansicht=alle" {% if view == 'alle' or view == '' %}aria-current="page"{% endif %}>Alle</a>
+</nav>
+
+<form class="filters-bar" method="get">
+  <input type="hidden" name="ansicht" value="{{ view }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Name, E-Mail, Telefon, Kennzeichen, Vorgang …" aria-label="Suche">
+  {% if departments|length > 1 %}<select name="bereich" aria-label="Bereich" data-autosubmit><option value="">Alle Bereiche</option>{% for v, l in departments %}<option value="{{ v }}" {% if dept == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+  <select name="status" aria-label="Status" data-autosubmit><option value="">Alle Status</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn btn--sm" type="submit">Filtern</button>
+</form>
+
+<div class="card" style="padding:0">
+  {% if page.object_list %}
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Termin</th><th>Kunde</th><th>Anliegen</th><th class="hide-sm">Bereich</th><th>Status</th><th class="hide-sm">Eingang</th></tr></thead>
+    <tbody>{% for a in page.object_list %}
+      <tr>
+        <td style="white-space:nowrap"><a href="{% url 'dashboard:appointment_detail' a.pk %}">{{ a.date|date:"D d.m.Y" }}<br>{{ a.time|time:"H:i" }} Uhr</a></td>
+        <td>{{ a.full_name }}<br><span class="small muted">{{ a.phone }}</span></td>
+        <td>{{ a.type_label }}{% if a.vehicle_label %}<br><span class="small muted">{{ a.vehicle_label|truncatechars:40 }}</span>{% elif a.customer_vehicle %}<br><span class="small muted">{{ a.customer_vehicle }}{% if a.car_license_plate %} · {{ a.car_license_plate }}{% endif %}</span>{% endif %}</td>
+        <td class="hide-sm">{{ a.get_department_display }}</td>
+        <td><span class="pill pill--{{ a.status }}">{{ a.get_status_display }}</span></td>
+        <td class="hide-sm small muted">{{ a.created_at|date:"d.m. H:i" }}<br>{{ a.reference }}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Keine Termine in dieser Ansicht.</p>{% endif %}
+</div>
+{% include "dashboard/pagination.html" %}
+{% endblock %}

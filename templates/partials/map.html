@@ -1,0 +1,17 @@
+{% load site_tags %}
+{% if site.has_address %}
+<div class="map-box" data-map-src="https://www.google.com/maps?q={{ site.address_line|urlencode }}&amp;output=embed" data-map-title="Karte: {{ site.address_line }}">
+  <div class="map-consent">
+    <div class="map-consent__box">
+      {% icon 'pin' 28 %}
+      <h3 style="margin-top:.75rem">Karte anzeigen</h3>
+      <p>Beim Laden der Karte werden Daten (u. a. Ihre IP-Adresse) an Google übertragen. Weitere Informationen in der <a href="{% url 'core:privacy' %}">Datenschutzerklärung</a>.</p>
+      <label class="check" style="justify-content:center;margin-bottom:1rem"><input type="checkbox" data-map-remember> Externe Karten immer laden</label>
+      <button class="btn btn--sm" type="button" data-map-load>Karte laden</button>
+    </div>
+  </div>
+</div>
+<p class="small" style="margin-top:.75rem"><a class="link-arrow" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site.address_line|urlencode }}" target="_blank" rel="noopener noreferrer">Route planen {% icon 'external' 16 %}</a></p>
+{% else %}
+<div class="map-box"><div class="map-consent"><div class="map-consent__box"><p><span class="placeholder-note">Platzhalter: Bitte die Adresse im Verwaltungsbereich hinterlegen. Danach erscheint hier die Karte (nach Einwilligung).</span></p></div></div></div>
+{% endif %}

@@ -1,0 +1,106 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Termin {{ appointment.reference }}{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div>
+    <p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:appointments' %}">← Termine</a></p>
+    <h1>{{ appointment.type_label }} · {{ appointment.date|date:"D d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr</h1>
+    <p><span class="pill pill--{{ appointment.status }}">{{ appointment.get_status_display }}</span> · {{ appointment.get_department_display }} · Vorgang {{ appointment.reference }}</p>
+  </div>
+  {% if can_change and appointment.is_request %}
+  <form method="post" class="btn-row">{% csrf_token %}
+    <button class="btn btn--sm" name="action" value="confirm">{% icon 'check' 16 %}Bestätigen</button>
+    <button class="btn btn--outline btn--sm" name="action" value="decline" data-confirm="Terminanfrage ablehnen? Der Kunde wird per E-Mail informiert.">{% icon 'close' 16 %}Ablehnen</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not appointment.notification_sent or not appointment.customer_mail_sent %}
+<div class="notice notice--warn">Hinweis: {% if not appointment.notification_sent %}Die interne Benachrichtigung{% endif %}{% if not appointment.notification_sent and not appointment.customer_mail_sent %} und {% endif %}{% if not appointment.customer_mail_sent %}die Eingangsbestätigung an den Kunden{% endif %} konnte nicht per E-Mail versendet werden (E-Mail-Einstellungen prüfen).</div>
+{% endif %}
+
+<div class="grid-main-side">
+  <div>
+    <section class="card">
+      <h2>Kunde</h2>
+      <dl class="dl">
+        <dt>Name</dt><dd>{{ appointment.full_name }}</dd>
+        <dt>Telefon</dt><dd><a href="tel:{{ appointment.phone }}">{{ appointment.phone }}</a></dd>
+        <dt>E-Mail</dt><dd><a href="mailto:{{ appointment.email }}?subject={{ 'Ihr Termin '|urlencode }}{{ appointment.reference }}">{{ appointment.email }}</a></dd>
+        {% if appointment.message %}<dt>Nachricht</dt><dd style="white-space:pre-line">{{ appointment.message }}</dd>{% endif %}
+        <dt>Eingegangen</dt><dd>{{ appointment.created_at|date:"d.m.Y H:i" }} Uhr</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>{% if appointment.department == 'workshop' %}Fahrzeug des Kunden{% else %}Fahrzeug{% endif %}</h2>
+      <dl class="dl">
+        {% if appointment.vehicle %}<dt>Aus Bestand</dt><dd><a href="{% url 'dashboard:vehicle_edit' appointment.vehicle.pk %}">{{ appointment.vehicle.full_title }}</a> <span class="pill pill--{{ appointment.vehicle.status }}">{{ appointment.vehicle.get_status_display }}</span></dd>
+        {% elif appointment.vehicle_label %}<dt>Fahrzeug</dt><dd>{{ appointment.vehicle_label }} <span class="small muted">(nicht mehr im Bestand)</span></dd>{% endif %}
+        {% if appointment.department == 'workshop' %}
+          <dt>Hersteller / Modell</dt><dd>{{ appointment.customer_vehicle|default:"–" }}</dd>
+          <dt>Erstzulassung</dt><dd>{{ appointment.car_first_registration|default:"–" }}</dd>
+          <dt>Kennzeichen</dt><dd>{{ appointment.car_license_plate|default:"–" }}</dd>
+          <dt>Kilometerstand</dt><dd>{% if appointment.car_mileage %}{{ appointment.car_mileage|de_number }} km{% else %}–{% endif %}</dd>
+          {% if appointment.service_category %}<dt>Leistung</dt><dd>{{ appointment.service_category.name }}</dd>{% endif %}
+        {% endif %}
+        {% if not appointment.vehicle and not appointment.vehicle_label and appointment.department == 'sales' %}<dt>Fahrzeug</dt><dd>Kein bestimmtes Fahrzeug</dd>{% endif %}
+      </dl>
+      {% if images %}
+        <h3 style="font-size:.95rem;margin-top:1.25rem">Bilder vom Kunden</h3>
+        <div class="img-manager">{% for img in images %}<a class="img-tile" href="{% url 'dashboard:appointment_image' img.pk %}" target="_blank" rel="noopener"><img src="{% url 'dashboard:appointment_image' img.pk %}" alt="Kundenbild {{ forloop.counter }}"></a>{% endfor %}</div>
+      {% endif %}
+    </section>
+
+    {% if can_change %}
+    <section class="card">
+      <h2>Angaben &amp; interne Notizen</h2>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="notes">
+        <div class="form-grid">
+          {% include "partials/field.html" with field=notes_form.internal_notes %}
+          {% include "partials/field.html" with field=notes_form.vehicle span=True %}
+          {% if appointment.department == 'workshop' %}
+            {% include "partials/field.html" with field=notes_form.car_make %}
+            {% include "partials/field.html" with field=notes_form.car_model %}
+            {% include "partials/field.html" with field=notes_form.car_first_registration %}
+            {% include "partials/field.html" with field=notes_form.car_license_plate %}
+            {% include "partials/field.html" with field=notes_form.car_mileage %}
+          {% else %}{{ notes_form.car_make.as_hidden }}{{ notes_form.car_model.as_hidden }}{{ notes_form.car_first_registration.as_hidden }}{{ notes_form.car_license_plate.as_hidden }}{{ notes_form.car_mileage.as_hidden }}{% endif %}
+          <div class="span-2"><button class="btn btn--sm" type="submit">Speichern</button></div>
+        </div>
+      </form>
+    </section>
+    {% elif appointment.internal_notes %}
+    <section class="card"><h2>Interne Notizen</h2><p style="white-space:pre-line">{{ appointment.internal_notes }}</p></section>
+    {% endif %}
+  </div>
+
+  <aside>
+    {% if can_change %}
+    <section class="card">
+      <h2>Status ändern</h2>
+      <form method="post" novalidate style="display:grid;gap:.9rem">{% csrf_token %}<input type="hidden" name="action" value="status">
+        {% for field in status_form %}{% include "partials/field.html" %}{% endfor %}
+        <button class="btn btn--sm" type="submit">Status speichern</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Termin verschieben</h2>
+      <form method="post" novalidate style="display:grid;gap:.9rem" data-reschedule data-slots-url="{% url 'dashboard:appointment_slots' appointment.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reschedule">
+        {% for field in reschedule_form %}{% include "partials/field.html" %}{% endfor %}
+        <p class="small muted" data-reschedule-hint style="margin:0">Datum wählen, um freie Zeiten zu laden.</p>
+        <button class="btn btn--outline btn--sm" type="submit">Verschieben</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="card">
+      <h2>Verlauf</h2>
+      <ul class="timeline">{% for e in events %}<li><time>{{ e.created_at|date:"d.m.Y H:i" }}{% if e.user %} · {{ e.user.get_full_name|default:e.user.username }}{% endif %}</time>{{ e.text }}</li>{% empty %}<li>Keine Einträge.</li>{% endfor %}</ul>
+    </section>
+    {% if related_inquiries %}
+    <section class="card"><h2>Weitere Anfragen dieses Kunden</h2><ul class="timeline">{% for i in related_inquiries %}<li><time>{{ i.created_at|date:"d.m.Y" }}</time><a href="{% url 'dashboard:inquiry_detail' i.pk %}">{{ i.subject }}</a></li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if perms.bookings.delete_appointment %}<p class="small"><a href="{% url 'dashboard:appointment_delete' appointment.pk %}">Termin endgültig löschen (DSGVO)</a></p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero{% if category.image %} page-hero--image{% endif %}">
+  {% if category.image %}<div class="page-hero__media" aria-hidden="true"><img src="{{ category.image.url }}" alt=""></div>{% endif %}
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li><a href="{% url 'workshop:index' %}">Werkstatt &amp; Service</a></li><li aria-current="page">{{ category.name }}</li></ol>
+    <span class="eyebrow">Werkstattleistung{% if site.city %} · {{ site.city }}{% endif %}</span>
+    <h1>{{ category.name }}{% if site.city %} in {{ site.city }}{% endif %}</h1>
+    {% if category.short_description %}<p class="lead">{{ category.short_description }}</p>{% endif %}
+    <div class="btn-row" style="margin-top:2rem"><a class="btn btn--accent" href="{% url 'bookings:workshop' %}?leistung={{ category.slug }}">{% icon 'calendar' 18 %}Termin vereinbaren</a></div>
+  </div>
+</section>
+{% if preview %}<div class="container" style="padding-top:1rem"><div class="notice notice--warn"><strong>Vorschau für Mitarbeitende:</strong> Diese Leistung ist nicht öffentlich sichtbar (deaktiviert oder keine aktive Einzelleistung).</div></div>{% endif %}
+
+<section class="section">
+  <div class="container content-aside">
+    <div>
+      {% if category.description %}
+      <div class="content-block"><h2>Leistungsbeschreibung</h2><div class="prose"><p>{{ category.description|linebreaksbr }}</p></div></div>
+      {% endif %}
+
+      {% if items %}
+      <div class="content-block">
+        <h2>Unser Angebot</h2>
+        <ul class="item-list">{% for i in items %}<li><strong>{{ i.name }}</strong>{% if i.description %}<span>{{ i.description }}</span>{% endif %}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      {% if category.scope %}
+      <div class="content-block"><h2>Serviceumfang</h2><div class="prose"><p>{{ category.scope|linebreaksbr }}</p></div></div>
+      {% endif %}
+
+      {% with benefits=category.benefit_list %}{% if benefits %}
+      <div class="content-block"><h2>Ihre Vorteile</h2><ul class="check-list">{% for b in benefits %}<li>{% icon 'check' 20 %}<span>{{ b }}</span></li>{% endfor %}</ul></div>
+      {% endif %}{% endwith %}
+
+      {% if faqs %}
+      <div class="content-block faq">
+        <h2>Häufig gestellte Fragen</h2>
+        {% for f in faqs %}<details><summary>{{ f.question }}</summary><p>{{ f.answer|linebreaksbr }}</p></details>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="content-block" id="anfrage" style="scroll-margin-top:calc(var(--header-h) + 1rem)">
+        <h2>Frage zu „{{ category.name }}“</h2>
+        <p class="muted">Sie haben eine Frage oder wünschen einen Kostenvoranschlag? Schreiben Sie uns – Ihre Nachricht wird automatisch dieser Leistung zugeordnet.</p>
+        <form class="form-card" method="post" action="#anfrage" novalidate data-once>
+          {% csrf_token %}
+          <div class="form-grid">
+            {% include "partials/form_meta.html" %}
+            {% include "partials/field.html" with field=form.first_name %}
+            {% include "partials/field.html" with field=form.last_name %}
+            {% include "partials/field.html" with field=form.email %}
+            {% include "partials/field.html" with field=form.phone %}
+            {% include "partials/field.html" with field=form.message span=True %}
+            {% include "partials/privacy_field.html" %}
+            <div class="span-2"><button class="btn" type="submit">Anfrage senden {% icon 'arrow' 18 'icon--arrow' %}</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside class="aside-card" aria-label="Termin und Kontakt">
+      <h2 style="font-size:1.4rem">Termin für {{ category.name }}</h2>
+      <p>Wunschtermin online wählen – wir prüfen Ihre Anfrage und bestätigen verbindlich.</p>
+      <div class="btn-row">
+        <a class="btn btn--accent" href="{% url 'bookings:workshop' %}?leistung={{ category.slug }}">{% icon 'calendar' 18 %}Termin vereinbaren</a>
+        {% if site.phone_workshop_display %}<a class="btn btn--ghost-light" href="tel:{{ site.phone_workshop_link }}">{% icon 'phone' 18 %}{{ site.phone_workshop_display }}</a>{% endif %}
+        {% if whatsapp_link %}<a class="btn btn--wa" href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" data-wa>{% icon 'whatsapp' 18 %}WhatsApp</a>{% endif %}
+      </div>
+      {% if others %}
+        <h3 style="font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:2rem 0 .75rem">Weitere Leistungen</h3>
+        <ul class="aside-links">{% for o in others %}<li><a href="{{ o.get_absolute_url }}">{{ o.name }} {% icon 'chevron' 16 %}</a></li>{% endfor %}</ul>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

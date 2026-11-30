@@ -1,0 +1,196 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<div class="container">
+  <nav aria-label="Brotkrumen" style="padding-top:1.5rem">
+    <ol class="breadcrumb" style="color:var(--steel);margin:0"><li><a href="{% url 'core:home' %}">Startseite</a></li><li><a href="{% url 'vehicles:list' %}">Fahrzeuge</a></li><li aria-current="page">{{ vehicle.full_title }}</li></ol>
+  </nav>
+  {% if not vehicle.is_public %}<div class="notice notice--warn" style="margin-top:1rem"><strong>Vorschau für Mitarbeitende:</strong> Dieses Fahrzeug ist nicht öffentlich sichtbar (Status: {{ vehicle.get_status_display }}).</div>{% endif %}
+  {% if vehicle.is_demo %}<div class="notice notice--demo" style="margin-top:1rem">Beispieldatensatz – dies ist kein echtes Fahrzeugangebot.</div>{% endif %}
+
+  <div class="detail-top">
+    {# Galerie #}
+    <div class="gallery" data-gallery>
+      {% if images %}
+        <div class="gallery__stage">
+          <button class="gallery__main" type="button" data-gallery-main aria-label="Bild vergrößern">
+            <img src="{{ images.0.image.url }}" alt="{{ images.0.alt }}" width="1600" height="1000" fetchpriority="high">
+            <span class="gallery__count">{% icon 'image' 16 %}<span data-gallery-counter>1 / {{ images|length }}</span></span>
+          </button>
+          {% if images|length > 1 %}
+            <button class="gallery__nav gallery__nav--prev" type="button" data-gallery-prev aria-label="Vorheriges Bild">{% icon 'chevron' 22 %}</button>
+            <button class="gallery__nav gallery__nav--next" type="button" data-gallery-next aria-label="Nächstes Bild">{% icon 'chevron' 22 %}</button>
+          {% endif %}
+        </div>
+        <div class="gallery__thumbs" aria-label="Vorschaubilder">
+          {% for img in images %}
+            <button type="button" data-gallery-item data-large="{{ img.image.url }}" data-full="{{ img.image.url }}" data-alt="{{ img.alt }} – Bild {{ forloop.counter }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Bild {{ forloop.counter }} anzeigen">
+              <img src="{{ img.thumbnail.url|default:img.image.url }}" alt="" loading="lazy" width="320" height="240">
+            </button>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="gallery__main" style="cursor:default"><div class="vehicle-placeholder">{% icon 'car' 96 %}<span class="sr-only">Noch keine Bilder</span></div></div>
+      {% endif %}
+    </div>
+
+    {# Kaufbox #}
+    <aside class="buy-box" aria-label="Preis und Kontakt">
+      <div class="btn-row" style="gap:.35rem">
+        <span class="badge {% if vehicle.is_new %}badge--dark{% endif %}">{{ vehicle.get_condition_display }}</span>
+        {% if vehicle.is_featured %}<span class="badge badge--accent">Angebot</span>{% endif %}
+        {% if vehicle.status == 'reserviert' %}<span class="badge badge--warn">Reserviert</span>{% endif %}
+        {% if vehicle.is_demo %}<span class="badge badge--demo">Beispiel</span>{% endif %}
+      </div>
+      <h1>{{ vehicle.make }} {{ vehicle.model }}</h1>
+      {% if vehicle.variant %}<p class="variant">{{ vehicle.variant }}</p>{% endif %}
+      <p class="price" style="margin:0">{{ vehicle.price|euro }}<span class="price-note">{{ vehicle.vat_label }}{% if vehicle.price_note %} · {{ vehicle.price_note }}{% endif %}</span></p>
+
+      <dl class="key-facts">
+        <div>{% icon 'date' 18 %}<span><dt>Erstzulassung</dt><dd>{% if vehicle.first_registration %}{{ vehicle.first_registration|date:"m/Y" }}{% else %}Neufahrzeug{% endif %}</dd></span></div>
+        <div>{% icon 'gauge' 18 %}<span><dt>Kilometerstand</dt><dd>{{ vehicle.mileage_km|de_number }} km</dd></span></div>
+        <div>{% icon 'bolt' 18 %}<span><dt>Leistung</dt><dd>{% if vehicle.power_kw %}{{ vehicle.power_kw }} kW ({{ vehicle.power_ps }} PS){% else %}–{% endif %}</dd></span></div>
+        <div>{% icon 'fuel' 18 %}<span><dt>Kraftstoff</dt><dd>{{ vehicle.get_fuel_display }}</dd></span></div>
+        <div>{% icon 'gear' 18 %}<span><dt>Getriebe</dt><dd>{{ vehicle.get_transmission_display }}</dd></span></div>
+        <div>{% icon 'car' 18 %}<span><dt>Fahrzeugtyp</dt><dd>{{ vehicle.get_body_type_display }}</dd></span></div>
+      </dl>
+
+      {% if vehicle.has_consumption_data %}
+        <div class="consumption-box">
+          {% if vehicle.consumption_combined is not None %}<div>Kraftstoffverbrauch kombiniert: <strong>{{ vehicle.consumption_combined|de_number:1 }} {% if vehicle.fuel == 'erdgas' %}kg{% else %}l{% endif %}/100 km</strong></div>{% endif %}
+          {% if vehicle.power_consumption_combined is not None %}<div>Stromverbrauch kombiniert: <strong>{{ vehicle.power_consumption_combined|de_number:1 }} kWh/100 km</strong></div>{% endif %}
+          {% if vehicle.co2_emissions is not None %}<div>CO₂-Emissionen kombiniert: <strong>{{ vehicle.co2_emissions }} g/km</strong></div>{% endif %}
+          {% if vehicle.electric_range_km %}<div>Elektrische Reichweite: <strong>{{ vehicle.electric_range_km }} km</strong></div>{% endif %}
+          {% if vehicle.co2_class %}<div style="display:flex;align-items:center;gap:.5rem;margin-top:.4rem">CO₂-Klasse: <span class="co2-class co2-{{ vehicle.co2_class }}">{{ vehicle.co2_class }}</span></div>{% endif %}
+          {% for l in vehicle.consumption_details|lines %}<div>{{ l }}</div>{% endfor %}
+        </div>
+      {% elif vehicle.is_new %}
+        <div class="consumption-box">Verbrauchs- und Emissionswerte erhalten Sie auf Anfrage.</div>
+      {% endif %}
+
+      <div class="actions">
+        {% if vehicle.status == 'veroeffentlicht' %}
+          <a class="btn btn--accent btn--block" href="{% url 'bookings:sales' %}?fahrzeug={{ vehicle.slug }}">{% icon 'calendar' 18 %}Probefahrt vereinbaren</a>
+        {% endif %}
+        <a class="btn btn--block" href="#anfrage" data-inquiry-kind="fahrzeug">{% icon 'mail' 18 %}Fahrzeug anfragen</a>
+        <div class="btn-row" style="display:grid;grid-template-columns:1fr 1fr">
+          {% if whatsapp_link %}<a class="btn btn--wa btn--sm" href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" data-wa>{% icon 'whatsapp' 18 %}WhatsApp</a>{% endif %}
+          <a class="btn btn--outline btn--sm" href="#anfrage" data-inquiry-kind="rueckruf" {% if not whatsapp_link %}style="grid-column:1/-1"{% endif %}>{% icon 'phone' 18 %}Rückruf anfordern</a>
+        </div>
+      </div>
+      {% if vehicle.internal_number %}<p class="small muted" style="margin:1rem 0 0">Fahrzeugnummer: {{ vehicle.internal_number }}</p>{% endif %}
+    </aside>
+  </div>
+
+  <div class="detail-sections" style="margin-top:3rem">
+    <div>
+      {% if vehicle.description %}
+      <section class="detail-block" aria-labelledby="desc-title">
+        <h2 id="desc-title">Fahrzeugbeschreibung</h2>
+        <div class="prose"><p>{{ vehicle.description|linebreaksbr }}</p></div>
+      </section>
+      {% endif %}
+
+      <section class="detail-block" aria-labelledby="spec-title">
+        <h2 id="spec-title">Technische Daten</h2>
+        <dl class="spec-table">
+          <div><dt>Hersteller</dt><dd>{{ vehicle.make }}</dd></div>
+          <div><dt>Modell</dt><dd>{{ vehicle.model }}</dd></div>
+          {% if vehicle.variant %}<div><dt>Modellvariante</dt><dd>{{ vehicle.variant }}</dd></div>{% endif %}
+          <div><dt>Zustand</dt><dd>{{ vehicle.get_condition_display }}</dd></div>
+          <div><dt>Erstzulassung</dt><dd>{% if vehicle.first_registration %}{{ vehicle.first_registration|date:"m/Y" }}{% else %}–{% endif %}</dd></div>
+          <div><dt>Kilometerstand</dt><dd>{{ vehicle.mileage_km|de_number }} km</dd></div>
+          {% if vehicle.power_kw %}<div><dt>Leistung</dt><dd>{{ vehicle.power_kw }} kW / {{ vehicle.power_ps }} PS</dd></div>{% endif %}
+          {% if vehicle.displacement_ccm %}<div><dt>Hubraum</dt><dd>{{ vehicle.displacement_ccm|de_number }} cm³</dd></div>{% endif %}
+          <div><dt>Kraftstoffart</dt><dd>{{ vehicle.get_fuel_display }}</dd></div>
+          <div><dt>Getriebe</dt><dd>{{ vehicle.get_transmission_display }}</dd></div>
+          {% if vehicle.drive %}<div><dt>Antriebsart</dt><dd>{{ vehicle.get_drive_display }}</dd></div>{% endif %}
+          {% if vehicle.exterior_color %}<div><dt>Außenfarbe</dt><dd>{{ vehicle.exterior_color }}</dd></div>{% endif %}
+          {% if vehicle.interior %}<div><dt>Innenausstattung</dt><dd>{{ vehicle.interior }}</dd></div>{% endif %}
+          {% if vehicle.doors %}<div><dt>Türen</dt><dd>{{ vehicle.doors }}</dd></div>{% endif %}
+          {% if vehicle.seats %}<div><dt>Sitzplätze</dt><dd>{{ vehicle.seats }}</dd></div>{% endif %}
+          {% if vehicle.emission_class %}<div><dt>Schadstoffklasse</dt><dd>{{ vehicle.emission_class }}</dd></div>{% endif %}
+          {% if vehicle.previous_owners is not None %}<div><dt>Vorbesitzer</dt><dd>{{ vehicle.previous_owners }}</dd></div>{% endif %}
+          {% if vehicle.hu_until %}<div><dt>HU bis</dt><dd>{{ vehicle.hu_until|date:"m/Y" }}</dd></div>{% endif %}
+          {% if vehicle.accident_free is not None %}<div><dt>Unfallfrei</dt><dd>{{ vehicle.accident_free|yesno:"Ja,Nein" }}</dd></div>{% endif %}
+          {% if vehicle.consumption_combined is not None %}<div><dt>Verbrauch kombiniert</dt><dd>{{ vehicle.consumption_combined|de_number:1 }} l/100 km</dd></div>{% endif %}
+          {% if vehicle.power_consumption_combined is not None %}<div><dt>Stromverbrauch kombiniert</dt><dd>{{ vehicle.power_consumption_combined|de_number:1 }} kWh/100 km</dd></div>{% endif %}
+          {% if vehicle.co2_emissions is not None %}<div><dt>CO₂-Emissionen kombiniert</dt><dd>{{ vehicle.co2_emissions }} g/km</dd></div>{% endif %}
+          {% if vehicle.co2_class %}<div><dt>CO₂-Klasse</dt><dd>{{ vehicle.co2_class }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      {% with groups=vehicle.feature_groups %}{% if groups %}
+      <section class="detail-block feature-tabs" aria-labelledby="feat-title" data-tabs>
+        <h2 id="feat-title">Ausstattung</h2>
+        <div role="tablist" aria-label="Ausstattungskategorien">
+          {% for label, items in groups %}<button type="button" role="tab" id="tab-{{ forloop.counter }}" aria-controls="panel-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {% if not forloop.first %}tabindex="-1"{% endif %}>{{ label }} <span class="muted">({{ items|length }})</span></button>{% endfor %}
+        </div>
+        {% for label, items in groups %}
+          <div role="tabpanel" id="panel-{{ forloop.counter }}" aria-labelledby="tab-{{ forloop.counter }}" {% if not forloop.first %}hidden{% endif %}>
+            <ul class="feature-list">{% for i in items %}<li>{{ i }}</li>{% endfor %}</ul>
+          </div>
+        {% endfor %}
+      </section>
+      {% endif %}{% endwith %}
+
+      <section class="detail-block" aria-labelledby="info-title">
+        <h2 id="info-title">Weitere Informationen</h2>
+        <div class="info-cards">
+          <div class="info-card"><h3>{% icon 'shield' 20 %}Garantie &amp; Gewährleistung</h3><p>{% if vehicle.warranty %}{{ vehicle.warranty|linebreaksbr }}{% else %}Informationen zu Garantie und Gewährleistung erhalten Sie gern auf Anfrage.{% endif %}</p></div>
+          <div class="info-card"><h3>{% icon 'euro' 20 %}Finanzierung</h3><p>{% if vehicle.financing_available %}{% if vehicle.financing_text %}{{ vehicle.financing_text|linebreaksbr }}{% else %}Für dieses Fahrzeug ist eine Finanzierung möglich. Sprechen Sie uns für ein individuelles Angebot an.{% endif %}{% else %}Fragen Sie uns gern nach Finanzierungsmöglichkeiten.{% endif %}</p></div>
+          <div class="info-card"><h3>{% icon 'handshake' 20 %}Inzahlungnahme</h3><p>{% if vehicle.trade_in_available %}Wir nehmen Ihr aktuelles Fahrzeug gern in Zahlung – sprechen Sie uns an.{% else %}Eine Inzahlungnahme ist für dieses Angebot nicht vorgesehen.{% endif %}</p></div>
+          <div class="info-card"><h3>{% icon 'check' 20 %}Preisangaben</h3><p>{{ vehicle.price|euro }} – {{ vehicle.vat_label }}.{% if vehicle.price_note %} {{ vehicle.price_note }}.{% endif %}</p></div>
+        </div>
+        {% if site.vehicle_legal_note %}<p class="small muted" style="margin-top:1.5rem">{{ site.vehicle_legal_note }}</p>{% endif %}
+      </section>
+
+      <section class="detail-block" id="anfrage" aria-labelledby="inq-title" style="scroll-margin-top:calc(var(--header-h) + 1rem)">
+        <h2 id="inq-title">Fahrzeug anfragen</h2>
+        <p class="muted">Ihre Anfrage zu <strong>{{ vehicle.full_title }}</strong>{% if vehicle.internal_number %} (Nr. {{ vehicle.internal_number }}){% endif %} wird automatisch mit diesem Fahrzeug verknüpft.</p>
+        <form class="form-card" id="inquiry-form" method="post" action="#anfrage" novalidate data-once>
+          {% csrf_token %}
+          <div class="form-grid">
+            {% include "partials/form_meta.html" %}
+            {% include "partials/field.html" with field=form.kind span=True %}
+            {% include "partials/field.html" with field=form.first_name %}
+            {% include "partials/field.html" with field=form.last_name %}
+            {% include "partials/field.html" with field=form.email %}
+            {% include "partials/field.html" with field=form.phone %}
+            {% include "partials/field.html" with field=form.callback_time span=True attrs="data-callback-field" %}
+            {% include "partials/field.html" with field=form.message span=True %}
+            {% include "partials/privacy_field.html" %}
+            <div class="span-2"><button class="btn" type="submit">Anfrage senden {% icon 'arrow' 18 'icon--arrow' %}</button></div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <aside style="padding-top:2.5rem">
+      <div class="cross-sell">
+        <span class="eyebrow" style="margin:0">Werkstatt &amp; Service</span>
+        <h2 style="font-size:1.4rem;margin:0">Service aus einer Hand</h2>
+        <p>Inspektion, Reifenwechsel oder Reparatur – unsere hauseigene Werkstatt betreut Ihr Fahrzeug auch nach dem Kauf.</p>
+        {% if services %}<ul>{% for s in services %}<li><a href="{{ s.get_absolute_url }}">{{ s.name }} {% icon 'chevron' 16 %}</a></li>{% endfor %}</ul>{% endif %}
+        <a class="btn btn--accent btn--block" href="{% url 'bookings:workshop' %}?marke={{ vehicle.make|urlencode }}&amp;modell={{ vehicle.model|urlencode }}">Servicetermin für dieses Modell</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+{% if similar %}
+<section class="section section--mist" aria-labelledby="similar-title" style="margin-top:3rem">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Das könnte Sie auch interessieren</span><h2 id="similar-title">Ähnliche Fahrzeuge</h2></div><a class="link-arrow" href="{% url 'vehicles:list' %}">Alle Fahrzeuge {% icon 'arrow' 18 %}</a></div>
+    <div class="vehicle-grid">{% for v in similar %}{% include "partials/vehicle_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Bildergalerie">
+  <button class="lightbox__close" type="button" aria-label="Schließen">{% icon 'close' 24 %}</button>
+  <button class="lightbox__prev" type="button" aria-label="Vorheriges Bild">{% icon 'chevron' 26 %}</button>
+  <img src="" alt="">
+  <button class="lightbox__next" type="button" aria-label="Nächstes Bild">{% icon 'chevron' 26 %}</button>
+  <p class="lightbox__caption"></p>
+</div>
+{% endblock %}

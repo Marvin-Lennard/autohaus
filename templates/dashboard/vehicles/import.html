@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}CSV-Import{% endblock %}
+{% block content %}
+<div class="dash-top"><div><p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:vehicles' %}">← Fahrzeuge</a></p><h1>Fahrzeuge per CSV importieren</h1><p>Für größere Bestände oder den Export aus einem anderen System.</p></div></div>
+
+{% if result %}
+  <section class="card">
+    <h2>Ergebnis</h2>
+    <p><strong>{{ result.created }}</strong> neu angelegt · <strong>{{ result.updated }}</strong> aktualisiert · <strong>{{ result.errors|length }}</strong> Zeile{{ result.errors|length|pluralize:"n" }} mit Fehlern</p>
+    {% if result.errors %}
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Zeile</th><th>Fehler</th></tr></thead><tbody>
+        {% for line, msg in result.errors %}<tr><td>{{ line }}</td><td>{{ msg }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <p class="small muted">Fehlerhafte Zeilen wurden nicht importiert. Korrigieren Sie die Datei und importieren Sie erneut – mit „aktualisieren“ entstehen keine Duplikate.</p>
+    {% endif %}
+    {% if result.created or result.updated %}<a class="btn btn--sm" href="{% url 'dashboard:vehicles' %}">Zu den Fahrzeugen</a>{% endif %}
+  </section>
+{% endif %}
+
+<div class="grid-main-side" style="margin-top:1.25rem">
+  <form class="card" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <h2>Datei hochladen</h2>
+    <div style="display:grid;gap:1rem">
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <div><button class="btn" type="submit">{% icon 'upload' 18 %}Import starten</button></div>
+    </div>
+  </form>
+  <aside class="card help-box">
+    <strong>So geht's</strong>
+    <ol style="padding-left:1.1rem">
+      <li><a href="{% url 'dashboard:vehicle_import_template' %}">CSV-Vorlage herunterladen</a> (mit Beispielzeile – vor dem Import löschen)</li>
+      <li>In Excel o. Ä. ausfüllen und als CSV (Semikolon, UTF-8) speichern</li>
+      <li>Hochladen – danach Bilder je Fahrzeug ergänzen</li>
+    </ol>
+    <p><strong>Pflichtspalten:</strong> <code>zustand</code>, <code>hersteller</code>, <code>modell</code>, <code>kraftstoff</code>, <code>getriebe</code>, <code>preis</code>; bei Gebrauchtwagen zusätzlich <code>erstzulassung</code> (MM/JJJJ).</p>
+    <p><strong>Ausstattung:</strong> mehrere Einträge in einer Zelle mit <code>|</code> trennen.</p>
+    <p><strong>Auswahlwerte</strong> (Schlüssel oder Bezeichnung): z. B. zustand = neu / gebraucht / jahreswagen / vorfuehrwagen; getriebe = automatik / schaltgetriebe; mwst = ausweisbar / differenz.</p>
+    <p style="margin:0"><strong>Aktualisieren:</strong> Fahrzeuge mit gleicher <code>interne_nummer</code> werden überschrieben statt doppelt angelegt.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>{{ title }}</h1>{% if help_text %}<p>{{ help_text }}</p>{% endif %}</div>
+  {% if can_add %}<a class="btn btn--sm" href="{{ create_url }}">Neu anlegen</a>{% endif %}</div>
+<div class="card" style="padding:0"><div class="table-wrap"><table class="tbl">
+  <thead><tr>{% for attr, label in columns %}<th>{{ label }}</th>{% endfor %}<th class="actions">Aktionen</th></tr></thead>
+  <tbody>{% for obj in object_list %}
+    <tr>{% for attr, label in columns %}<td>{% with val=obj|attr_value:attr %}{% if val is True %}<span class="pill pill--on">Ja</span>{% elif val is False %}<span class="pill pill--off">Nein</span>{% elif val is None or val == '' %}–{% else %}{% if forloop.first %}<a href="{% url 'dashboard:'|add:url_prefix|add:'_edit' obj.pk %}">{{ val }}</a>{% else %}{{ val }}{% endif %}{% endif %}{% endwith %}</td>{% endfor %}
+      <td class="actions"><a class="icon-btn" href="{% url 'dashboard:'|add:url_prefix|add:'_edit' obj.pk %}" aria-label="Bearbeiten" title="Bearbeiten">{% icon 'edit' 16 %}</a>
+        <a class="icon-btn icon-btn--danger" href="{% url 'dashboard:'|add:url_prefix|add:'_delete' obj.pk %}" aria-label="Löschen" title="Löschen">{% icon 'trash' 16 %}</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="empty">Noch keine Einträge.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

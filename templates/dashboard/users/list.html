@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Benutzer & Rollen{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Benutzer &amp; Rollen</h1><p>Administrator: alles · Verkauf: Fahrzeuge, Fahrzeuganfragen, Verkaufstermine · Werkstatt: Leistungen, Werkstattanfragen, Werkstatttermine</p></div>
+  {% if perms.auth.add_user %}<a class="btn btn--sm" href="{% url 'dashboard:user_add' %}">{% icon 'user' 16 %}Benutzer anlegen</a>{% endif %}</div>
+<div class="card" style="padding:0"><div class="table-wrap"><table class="tbl">
+  <thead><tr><th>Benutzer</th><th>Name</th><th>Rolle</th><th>Status</th><th class="hide-sm">Letzte Anmeldung</th></tr></thead>
+  <tbody>{% for u, role in users %}
+    <tr>
+      <td>{% if perms.auth.change_user %}<a href="{% url 'dashboard:user_edit' u.pk %}">{{ u.username }}</a>{% else %}{{ u.username }}{% endif %}</td>
+      <td>{{ u.get_full_name|default:"–" }}<br><span class="small muted">{{ u.email }}</span></td>
+      <td>{{ role|default:"– keine –" }}{% if u.is_superuser %} <span class="pill">Superuser</span>{% endif %}</td>
+      <td>{% if u.is_active %}<span class="pill pill--on">Aktiv</span>{% else %}<span class="pill pill--off">Gesperrt</span>{% endif %}</td>
+      <td class="hide-sm small">{{ u.last_login|date:"d.m.Y H:i"|default:"nie" }}</td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

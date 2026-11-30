@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block title %}Vielen Dank – {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container done-card">
+    <div class="icon-circle">{% icon 'check' 34 %}</div>
+    {% if appointment.status == 'bestaetigt' %}
+      <h1 style="font-size:clamp(1.9rem,3.6vw,2.8rem)">Ihr Termin ist gebucht</h1>
+      <p class="lead" style="margin-inline:auto">Vielen Dank, {{ appointment.first_name }}. Wir freuen uns auf Ihren Besuch.</p>
+    {% else %}
+      <h1 style="font-size:clamp(1.9rem,3.6vw,2.8rem)">Ihre Terminanfrage ist eingegangen</h1>
+      <p class="lead" style="margin-inline:auto">Vielen Dank, {{ appointment.first_name }}. Wir prüfen Ihre Anfrage und bestätigen den Termin per E-Mail{% if appointment.department == 'workshop' %} – erst dann ist er verbindlich{% endif %}.</p>
+    {% endif %}
+    <dl class="done-details">
+      <div><dt>Vorgangsnummer</dt><dd>{{ appointment.reference }}</dd></div>
+      <div><dt>Status</dt><dd>{{ appointment.get_status_display }}</dd></div>
+      <div><dt>{% if appointment.department == 'workshop' %}Leistung{% else %}Terminart{% endif %}</dt><dd>{{ appointment.type_label }}</dd></div>
+      <div><dt>Wunschtermin</dt><dd>{{ appointment.date|date:"l, d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr</dd></div>
+      {% if appointment.vehicle_label %}<div><dt>Fahrzeug</dt><dd>{{ appointment.vehicle_label }}</dd></div>{% endif %}
+      {% if appointment.customer_vehicle %}<div><dt>Ihr Fahrzeug</dt><dd>{{ appointment.customer_vehicle }}</dd></div>{% endif %}
+    </dl>
+    {% if appointment.customer_mail_sent %}
+      <p class="muted">Eine Bestätigung wurde an <strong>{{ appointment.email }}</strong> gesendet.</p>
+    {% else %}
+      <div class="notice notice--warn">Ihre Anfrage wurde gespeichert, die Bestätigungs-E-Mail konnte jedoch nicht versendet werden. Bitte notieren Sie sich die Vorgangsnummer – wir melden uns bei Ihnen.</div>
+    {% endif %}
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <a class="btn" href="{% url 'core:home' %}">Zur Startseite</a>
+      {% if appointment.department == 'workshop' %}<a class="btn btn--outline" href="{% url 'vehicles:list' %}">Fahrzeugangebote ansehen</a>{% else %}<a class="btn btn--outline" href="{% url 'workshop:index' %}">Unsere Werkstatt</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

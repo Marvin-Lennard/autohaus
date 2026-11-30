@@ -1,0 +1,20 @@
+{% autoescape off %}Guten Tag {{ appointment.first_name }} {{ appointment.last_name }},
+
+{% if kind == "reschedule" %}Ihr Termin wurde verschoben. Bisher: {{ old }} Uhr
+Neuer Termin: {{ appointment.date|date:"l, d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr
+{% elif appointment.status == "bestaetigt" %}wir bestätigen Ihnen hiermit verbindlich folgenden Termin:
+{{ appointment.date|date:"l, d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr – {{ appointment.type_label }}
+{% elif appointment.status == "abgelehnt" %}leider können wir Ihren Wunschtermin am {{ appointment.date|date:"d.m.Y" }} um {{ appointment.time|time:"H:i" }} Uhr nicht anbieten. Gern finden wir gemeinsam einen Alternativtermin – bitte kontaktieren Sie uns oder buchen Sie online einen neuen Termin.
+{% else %}Ihr Termin am {{ appointment.date|date:"d.m.Y" }} um {{ appointment.time|time:"H:i" }} Uhr wurde storniert.
+{% endif %}{% if note %}
+Hinweis von uns:
+{{ note }}
+{% endif %}
+Vorgangsnummer: {{ appointment.reference }}
+
+Freundliche Grüße
+{{ site.company_name }}
+{% if site.phone %}Tel. {{ site.phone }}
+{% endif %}{% if site.address_line %}{{ site.address_line }}
+{% endif %}{{ SITE_URL }}
+{% endautoescape %}

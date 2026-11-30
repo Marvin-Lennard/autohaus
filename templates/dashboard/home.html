@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Übersicht{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div><h1>Guten Tag{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h1><p>{% now "l, d. F Y" %} · Rolle: {{ role }}</p></div>
+  <div class="btn-row">
+    {% if perms.vehicles.add_vehicle %}<a class="btn btn--sm" href="{% url 'dashboard:vehicle_add' %}">{% icon 'car' 16 %}Fahrzeug anlegen</a>{% endif %}
+  </div>
+</div>
+
+{% if warnings %}
+<ul class="warn-list">{% for text, url in warnings %}<li><a href="{{ url }}">{% icon 'shield' 18 %}<span>{{ text }}</span>{% icon 'chevron' 16 %}</a></li>{% endfor %}</ul>
+{% endif %}
+
+<div class="stats">
+  {% for s in stats %}
+    <a class="stat{% if s.highlight and s.value %} stat--hl{% endif %}" href="{{ s.url }}"><span class="stat__label">{% icon s.icon 16 %}{{ s.label }}</span><span class="stat__value">{{ s.value }}</span></a>
+  {% endfor %}
+</div>
+
+<div class="grid-2">
+  {% if next_appointments is not None and perms.bookings.view_appointment %}
+  <section class="card">
+    <div class="card-head"><h2>Nächste Termine</h2><a class="small" href="{% url 'dashboard:appointments' %}?ansicht=anstehend">Alle anzeigen</a></div>
+    {% if next_appointments %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Termin</th><th>Kunde</th><th>Art</th><th>Status</th></tr></thead>
+      <tbody>{% for a in next_appointments %}
+        <tr><td><a href="{% url 'dashboard:appointment_detail' a.pk %}">{{ a.date|date:"D d.m." }} {{ a.time|time:"H:i" }}</a></td><td>{{ a.full_name }}</td><td>{{ a.type_label }}<br><span class="small muted">{{ a.get_department_display }}</span></td><td><span class="pill pill--{{ a.status }}">{{ a.get_status_display }}</span></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty">Keine anstehenden Termine.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if dash_can.inquiries %}
+  <section class="card">
+    <div class="card-head"><h2>Offene Anfragen</h2><a class="small" href="{% url 'dashboard:inquiries' %}?offen=1">Alle anzeigen</a></div>
+    {% if latest_inquiries %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Eingang</th><th>Von</th><th>Betreff</th><th>Status</th></tr></thead>
+      <tbody>{% for i in latest_inquiries %}
+        <tr><td>{{ i.created_at|date:"d.m. H:i" }}</td><td><a href="{% url 'dashboard:inquiry_detail' i.pk %}">{{ i.full_name }}</a></td><td>{{ i.subject|truncatechars:40 }}</td><td><span class="pill pill--{{ i.status }}">{{ i.get_status_display }}</span></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty">Keine offenen Anfragen.</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

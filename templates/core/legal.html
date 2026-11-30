@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>{{ title }}</h1></div></section>
+<section class="section">
+  <div class="container">
+    {% if "[PLATZHALTER" in text %}<div class="notice notice--warn" style="margin-bottom:2rem;max-width:48rem">Dieser Rechtstext ist ein Platzhalter und muss vor dem Livegang durch einen rechtlich geprüften Text ersetzt werden.</div>{% endif %}
+    <div class="legal-text">{{ text }}</div>
+    {% if show_consent_settings %}
+      <div style="margin-top:3rem;max-width:48rem" class="notice">
+        <strong>Ihre Einwilligungen</strong><br>Sie können Ihre Entscheidung zu externen Medien (z. B. Google Maps) jederzeit ändern.
+        <div style="margin-top:1rem"><button class="btn btn--sm" type="button" data-consent-open>Cookie-Einstellungen öffnen</button></div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

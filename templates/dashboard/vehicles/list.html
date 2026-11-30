@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Fahrzeuge{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div><h1>Fahrzeuge</h1><p>{{ total }} Fahrzeug{{ total|pluralize:"e" }} im System</p></div>
+  <div class="btn-row">
+    {% if perms.vehicles.import_vehicles %}<a class="btn btn--outline btn--sm" href="{% url 'dashboard:vehicle_import' %}">{% icon 'upload' 16 %}CSV-Import</a>{% endif %}
+    {% if perms.vehicles.add_vehicle %}<a class="btn btn--sm" href="{% url 'dashboard:vehicle_add' %}">{% icon 'car' 16 %}Fahrzeug anlegen</a>{% endif %}
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Status">
+  <a href="?" {% if not status %}aria-current="page"{% endif %}>Alle ({{ total }})</a>
+  {% for v, l in statuses %}<a href="?status={{ v }}" {% if status == v %}aria-current="page"{% endif %}>{{ l }} ({{ counts|get_item:v|default:0 }})</a>{% endfor %}
+</nav>
+
+<form class="filters-bar" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <label class="sr-only" for="q">Suche</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Hersteller, Modell, Fahrzeugnummer …">
+  <select name="zustand" aria-label="Zustand" data-autosubmit><option value="">Neu &amp; gebraucht</option><option value="neu" {% if request.GET.zustand == 'neu' %}selected{% endif %}>Nur Neuwagen</option><option value="gebraucht" {% if request.GET.zustand == 'gebraucht' %}selected{% endif %}>Nur Gebrauchte</option></select>
+  <button class="btn btn--sm" type="submit">Suchen</button>
+  {% if q or request.GET.zustand %}<a class="small" href="?{% if status %}status={{ status }}{% endif %}">Zurücksetzen</a>{% endif %}
+</form>
+
+<div class="card" style="padding:0">
+  {% if page.object_list %}
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th></th><th>Fahrzeug</th><th class="hide-sm">Zustand</th><th>Preis</th><th class="hide-sm">Anfragen</th><th>Status</th><th class="actions">Aktionen</th></tr></thead>
+    <tbody>
+    {% for v in page.object_list %}{% with img=v.main_image %}
+      <tr>
+        <td>{% if img %}<img class="thumb" src="{{ img.thumbnail.url|default:img.image.url }}" alt="">{% else %}<span class="thumb" style="display:grid;place-items:center;color:var(--muted)">{% icon 'image' 18 %}</span>{% endif %}</td>
+        <td><a href="{% url 'dashboard:vehicle_edit' v.pk %}">{{ v.full_title }}</a>{% if v.is_featured %} <span class="pill">★ Angebot</span>{% endif %}{% if v.is_demo %} <span class="pill pill--in_bearbeitung">Beispiel</span>{% endif %}
+          <br><span class="small muted">{% if v.internal_number %}Nr. {{ v.internal_number }} · {% endif %}{{ v.image_count }} Bild{{ v.image_count|pluralize:"er" }}{% if v.first_registration %} · EZ {{ v.first_registration|date:"m/Y" }}{% endif %} · {{ v.mileage_km|de_number }} km</span></td>
+        <td class="hide-sm">{{ v.get_condition_display }}</td>
+        <td style="white-space:nowrap">{{ v.price|euro }}</td>
+        <td class="hide-sm">{% if v.inquiry_count %}<a href="{% url 'dashboard:inquiries' %}?q={{ v.model|urlencode }}">{{ v.inquiry_count }}</a>{% else %}–{% endif %}</td>
+        <td><span class="pill pill--{{ v.status }}">{{ v.get_status_display }}</span></td>
+        <td class="actions">
+          {% if perms.vehicles.change_vehicle %}
+          <form method="post" action="{% url 'dashboard:vehicle_quick' v.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if v.status != 'veroeffentlicht' and v.status != 'verkauft' %}<button class="icon-btn" name="action" value="publish" title="Veröffentlichen" aria-label="Veröffentlichen">{% icon 'eye' 16 %}</button>{% endif %}
+            {% if v.status == 'veroeffentlicht' or v.status == 'reserviert' %}<button class="icon-btn" name="action" value="sold" title="Als verkauft markieren" aria-label="Als verkauft markieren">{% icon 'check' 16 %}</button>
+            <button class="icon-btn" name="action" value="deactivate" title="Deaktivieren" aria-label="Deaktivieren">{% icon 'close' 16 %}</button>{% endif %}
+            <button class="icon-btn" name="action" value="feature" title="{% if v.is_featured %}Hervorhebung entfernen{% else %}Als Angebot hervorheben{% endif %}" aria-label="Hervorhebung umschalten">{% icon 'star' 16 %}</button>
+          </form>
+          <a class="icon-btn" href="{% url 'dashboard:vehicle_edit' v.pk %}" title="Bearbeiten" aria-label="Bearbeiten">{% icon 'edit' 16 %}</a>
+          {% endif %}
+          {% if v.is_public %}<a class="icon-btn" href="{{ v.get_absolute_url }}" target="_blank" rel="noopener" title="Auf Website ansehen" aria-label="Auf Website ansehen">{% icon 'external' 16 %}</a>{% endif %}
+        </td>
+      </tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+    <div class="empty">{% icon 'car' 32 %}<p>Keine Fahrzeuge gefunden.</p>{% if perms.vehicles.add_vehicle %}<a class="btn btn--sm" href="{% url 'dashboard:vehicle_add' %}">Erstes Fahrzeug anlegen</a>{% endif %}</div>
+  {% endif %}
+</div>
+{% include "dashboard/pagination.html" %}
+{% endblock %}

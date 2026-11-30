@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li aria-current="page">Termin vereinbaren</li></ol>
+    <span class="eyebrow">Online-Terminbuchung</span>
+    <h1>Wobei dürfen wir Ihnen helfen?</h1>
+    <p class="lead">Wählen Sie den passenden Bereich – anschließend sehen Sie alle verfügbaren Termine.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container choose-grid">
+    <a class="choose-card reveal" href="{% url 'bookings:sales' %}{% if query %}?{{ query }}{% endif %}">
+      {% icon 'car' 44 'icon--big' %}
+      <span class="eyebrow" style="margin:0">Bereich 1</span>
+      <h2>Fahrzeugverkauf</h2>
+      <ul><li>Probefahrt</li><li>Fahrzeugbesichtigung</li><li>Beratungsgespräch</li><li>Allgemeiner Termin</li></ul>
+      <span class="link-arrow">Verkaufstermin wählen {% icon 'arrow' 18 %}</span>
+    </a>
+    <a class="choose-card choose-card--dark reveal" href="{% url 'bookings:workshop' %}{% if query %}?{{ query }}{% endif %}">
+      {% icon 'tool' 44 'icon--big' %}
+      <span class="eyebrow" style="margin:0">Bereich 2</span>
+      <h2>Werkstatt &amp; Service</h2>
+      <ul><li>Inspektion, Reifen, Bremsen und mehr</li><li>Diagnose und Reparatur</li><li>Termin wird nach Prüfung verbindlich bestätigt</li></ul>
+      <span class="link-arrow">Werkstatttermin anfragen {% icon 'arrow' 18 %}</span>
+    </a>
+  </div>
+</section>
+{% endblock %}

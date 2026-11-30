@@ -1,0 +1,18 @@
+{% autoescape off %}Neue {{ inquiry.get_kind_display }} über die Website
+
+Bereich:   {{ inquiry.get_department_display }}
+Name:      {{ inquiry.full_name }}
+E-Mail:    {{ inquiry.email|default:"–" }}
+Telefon:   {{ inquiry.phone|default:"–" }}
+{% if inquiry.callback_time %}Rückruf:   {{ inquiry.callback_time }}
+{% endif %}{% if inquiry.vehicle_label %}Fahrzeug:  {{ inquiry.vehicle_label }}{% if inquiry.vehicle %}
+           {{ SITE_URL }}{{ inquiry.vehicle.get_absolute_url }}{% endif %}
+{% endif %}{% if inquiry.service_label %}Leistung:  {{ inquiry.service_label }}
+{% endif %}Betreff:   {{ inquiry.subject }}
+
+Nachricht:
+{{ inquiry.message|default:"–" }}
+
+Im Verwaltungsbereich öffnen:
+{{ admin_url }}
+{% endautoescape %}

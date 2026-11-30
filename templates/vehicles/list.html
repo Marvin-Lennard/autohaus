@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li aria-current="page">Fahrzeuge</li></ol>
+    <span class="eyebrow">Fahrzeugbörse</span>
+    <h1>Neu- und Gebrauchtwagen{% if site.city %} in {{ site.city }}{% endif %}</h1>
+    <p class="lead">Finden Sie Ihr nächstes Fahrzeug – mit präzisen Filtern und allen Details auf einen Blick.</p>
+  </div>
+</section>
+
+<section class="section--tight">
+  <div class="container listing">
+    <form id="filters" class="filters" method="get" action="{% url 'vehicles:list' %}" aria-label="Fahrzeugfilter">
+      <div class="filters__head">
+        <h2>Filter{% if form.active_count %} <span class="badge badge--dark">{{ form.active_count }}</span>{% endif %}</h2>
+        <button type="button" class="nav-toggle" style="width:40px;height:40px" data-filters-close aria-label="Filter schließen">{% icon 'close' 22 %}</button>
+      </div>
+      {% if form.errors %}<div class="form-errors">Bitte prüfen Sie Ihre Filterangaben.</div>{% endif %}
+      {% include "partials/field.html" with field=form.q %}
+      {% include "partials/field.html" with field=form.zustand %}
+      <div class="field"><label for="id_marke">Hersteller</label>
+        <select name="marke" id="id_marke" data-make-select>{% for v, l in form.fields.marke.choices %}<option value="{{ v }}" {% if form.marke.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="id_modell">Modell</label>
+        <select name="modell" id="id_modell" data-model-select data-current="{{ form.modell.value|default:'' }}"><option value="">Alle Modelle</option>{% if form.modell.value %}<option value="{{ form.modell.value }}" selected>{{ form.modell.value }}</option>{% endif %}</select></div>
+      <div class="field"><span class="field-label">Preis (€)</span>
+        <div class="range">{{ form.preis_von }}{{ form.preis_bis }}</div></div>
+      <details {% if form.advanced_active %}open{% endif %}>
+        <summary>Weitere Filter</summary>
+        <div>
+          {% include "partials/field.html" with field=form.typ %}
+          <div class="field"><span class="field-label">Erstzulassung (Jahr)</span><div class="range">{{ form.ez_von }}{{ form.ez_bis }}</div></div>
+          <div class="field"><span class="field-label">Kilometerstand</span><div class="range">{{ form.km_von }}{{ form.km_bis }}</div></div>
+          {% include "partials/field.html" with field=form.kraftstoff %}
+          {% include "partials/field.html" with field=form.getriebe %}
+          <div class="field"><span class="field-label">Leistung (PS)</span><div class="range">{{ form.ps_von }}{{ form.ps_bis }}</div></div>
+        </div>
+      </details>
+      <input type="hidden" name="sortierung" value="{{ form.sortierung.value|default:'' }}">
+      <button class="btn btn--block" type="submit">{% icon 'search' 18 %}Fahrzeuge anzeigen</button>
+      <a class="btn btn--outline btn--block" href="{% url 'vehicles:list' %}">Filter zurücksetzen</a>
+    </form>
+
+    <div>
+      <div class="listing-bar">
+        <p class="count" aria-live="polite">{{ total }} Fahrzeug{{ total|pluralize:"e" }} gefunden</p>
+        <div class="btn-row" style="align-items:center">
+          <button class="btn btn--outline btn--sm filter-toggle" type="button" data-filters-open aria-controls="filters" aria-expanded="false">{% icon 'filter' 18 %}Filter{% if form.active_count %} ({{ form.active_count }}){% endif %}</button>
+          <form method="get" action="{% url 'vehicles:list' %}">
+            {% for key, value in request.GET.items %}{% if key != 'sortierung' and key != 'seite' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+            <label class="sr-only" for="sort">Sortierung</label>
+            <select id="sort" name="sortierung" data-autosubmit>
+              {% for v, l in sort_choices %}<option value="{{ v }}" {% if form.sortierung.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn btn--sm" type="submit">Sortieren</button></noscript>
+          </form>
+        </div>
+      </div>
+
+      {% if page.object_list %}
+        <div class="vehicle-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">
+          {% for v in page.object_list %}{% include "partials/vehicle_card.html" %}{% endfor %}
+        </div>
+        {% if page.has_other_pages %}
+          <nav class="pagination" aria-label="Seiten">
+            {% if page.has_previous %}<a href="?{% query_replace seite=page.previous_page_number %}" aria-label="Vorherige Seite">‹</a>{% endif %}
+            {% for n in page.paginator.page_range %}
+              {% if n == page.number %}<span class="is-current" aria-current="page">{{ n }}</span>
+              {% elif n > page.number|add:-3 and n < page.number|add:3 or n == 1 or n == page.paginator.num_pages %}<a href="?{% query_replace seite=n %}">{{ n }}</a>{% endif %}
+            {% endfor %}
+            {% if page.has_next %}<a href="?{% query_replace seite=page.next_page_number %}" aria-label="Nächste Seite">›</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          {% icon 'search' 40 %}
+          <h2 style="font-size:1.4rem">Keine passenden Fahrzeuge gefunden</h2>
+          <p class="muted">Passen Sie Ihre Filter an oder lassen Sie sich persönlich beraten – wir finden gemeinsam das passende Fahrzeug.</p>
+          <div class="btn-row" style="justify-content:center">
+            <a class="btn btn--outline" href="{% url 'vehicles:list' %}">Filter zurücksetzen</a>
+            <a class="btn" href="{% url 'core:contact' %}?thema=sales">Suchauftrag senden</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{{ models_by_make|json_script:"models-by-make" }}
+
+<section class="section section--mist">
+  <div class="container media-text">
+    <div>
+      <span class="eyebrow">Werkstatt &amp; Service</span>
+      <h2>Rundum versorgt – auch nach dem Kauf</h2>
+      <p class="lead">Unsere hauseigene Werkstatt kümmert sich um Inspektion, Reifen, Reparaturen und mehr – für jedes Fahrzeug, egal wo gekauft.</p>
+      <div class="btn-row" style="margin-top:1.5rem"><a class="btn" href="{% url 'workshop:index' %}">Werkstatt entdecken</a><a class="btn btn--outline" href="{% url 'bookings:workshop' %}">Werkstatttermin anfragen</a></div>
+    </div>
+    <div class="media-text__media">{% if site.workshop_image %}<img src="{{ site.workshop_image.url }}" alt="Werkstatt" loading="lazy">{% else %}<div class="media-fallback">{% icon 'tool' 48 %}</div>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}

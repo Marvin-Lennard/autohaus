@@ -1,0 +1,25 @@
+{% autoescape off %}{% if appointment.status == "bestaetigt" %}Neuer gebuchter Termin{% else %}Neue Terminanfrage – bitte prüfen und bestätigen{% endif %}
+
+Vorgang:   {{ appointment.reference }}
+Bereich:   {{ appointment.get_department_display }}
+Terminart: {{ appointment.type_label }}
+Termin:    {{ appointment.date|date:"l, d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr
+Status:    {{ appointment.get_status_display }}
+
+Kunde:     {{ appointment.full_name }}
+Telefon:   {{ appointment.phone }}
+E-Mail:    {{ appointment.email }}
+{% if appointment.vehicle_label %}Fahrzeug:  {{ appointment.vehicle_label }}
+{% endif %}{% if appointment.department == "workshop" %}
+Kundenfahrzeug: {{ appointment.customer_vehicle }}
+Erstzulassung:  {{ appointment.car_first_registration|default:"–" }}
+Kennzeichen:    {{ appointment.car_license_plate|default:"–" }}
+Kilometer:      {{ appointment.car_mileage|default:"–" }}
+Bilder:         {{ appointment.images.count }}
+{% endif %}
+Nachricht:
+{{ appointment.message|default:"–" }}
+
+Im Verwaltungsbereich öffnen:
+{{ admin_url }}
+{% endautoescape %}

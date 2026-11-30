@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Einstellungen{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Website-Einstellungen</h1><p>Unternehmensdaten, Inhalte, Terminbuchung und Rechtstexte zentral verwalten.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate class="settings-tabs" data-tabs-settings>
+  {% csrf_token %}
+  <input type="hidden" name="_tab" value="unternehmen" data-tab-input>
+  {% if form.errors %}<div class="form-errors">Bitte prüfen Sie die markierten Felder{% for key, title, fields in form.fieldsets %}{% for f in fields %}{% if f.errors %} – Bereich „{{ title }}“{% endif %}{% endfor %}{% endfor %}.</div>{% endif %}
+  <div class="tabs" role="tablist" aria-label="Einstellungsbereiche">
+    {% for key, title, fields in form.fieldsets %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-key="{{ key }}">{{ title }}</button>{% endfor %}
+  </div>
+  {% for key, title, fields in form.fieldsets %}
+    <div role="tabpanel" id="panel-{{ key }}" aria-labelledby="tab-{{ key }}" {% if not forloop.first %}hidden{% endif %}>
+      <div class="card">
+        {% if key == 'unternehmen' %}<p class="help-box" style="margin-top:0">Der Ort wird für die lokale Suchmaschinenoptimierung verwendet (z. B. „Kfz-Werkstatt in …“). Ohne Adresse wird keine Karte angezeigt; ohne WhatsApp-Nummer kein WhatsApp-Button.</p>{% endif %}
+        {% if key == 'recht' %}<div class="notice notice--warn">Rechtstexte bitte ausschließlich durch rechtlich geprüfte Inhalte ersetzen (z. B. von einer Anwaltskanzlei oder einem Generator-Dienst). Platzhalter werden auf der Website deutlich gekennzeichnet.</div>{% endif %}
+        {% if key == 'termine' %}<p class="help-box" style="margin-top:0">Buchbare Zeiten ergeben sich aus den <a href="{% url 'dashboard:opening_hours' %}">Öffnungszeiten</a>, den <a href="{% url 'dashboard:closed_days' %}">Schließtagen</a> und den Einstellungen hier. Werkstatttermine sind immer zunächst Anfragen.</p>{% endif %}
+        <div class="form-grid">{% for field in fields %}{% include "partials/field.html" %}{% endfor %}</div>
+      </div>
+    </div>
+  {% endfor %}
+  <div class="sticky-actions"><button class="btn" type="submit">Einstellungen speichern</button></div>
+</form>
+{% endblock %}

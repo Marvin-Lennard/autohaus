@@ -1,0 +1,1 @@
+{% autoescape off %}{% if kind == "reschedule" %}Terminänderung{% elif appointment.status == "bestaetigt" %}Terminbestätigung{% elif appointment.status == "abgelehnt" %}Ihre Terminanfrage{% else %}Terminabsage{% endif %} {{ appointment.reference }} – {{ site.company_name }}{% endautoescape %}

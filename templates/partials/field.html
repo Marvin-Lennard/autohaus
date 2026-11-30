@@ -1,0 +1,16 @@
+{% if field.is_hidden %}{{ field }}{% else %}
+<div class="field{% if field.errors %} has-error{% endif %}{% if span or field.widget_type == 'textarea' %} span-2{% endif %}"{% if attrs %} {{ attrs }}{% endif %}>
+  {% if field.widget_type == 'checkbox' %}
+    <label class="check">{{ field }} <span>{{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}</span></label>
+  {% elif field.widget_type == 'radioselect' %}
+    <span class="field-label">{{ field.label }}</span>
+    <div class="radio-cards" role="radiogroup" aria-label="{{ field.label }}">
+      {% for r in field %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}
+    </div>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+  {% for e in field.errors %}<small class="error" role="alert">{{ e }}</small>{% endfor %}
+</div>{% endif %}

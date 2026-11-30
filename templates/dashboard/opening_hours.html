@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Öffnungszeiten{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Öffnungszeiten</h1><p>Getrennt für Verkauf und Werkstatt. Für eine Mittagspause einfach zwei Zeilen für denselben Tag anlegen.</p></div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:closed_days' %}">Schließtage verwalten</a></div>
+<div class="notice">Die Online-Terminbuchung bietet ausschließlich Zeitfenster innerhalb dieser Zeiten an. Tage ohne Eintrag gelten als geschlossen.</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+  {% for e in formset.non_form_errors %}<div class="form-errors">{{ e }}</div>{% endfor %}
+  <div class="card" style="padding:0"><div class="table-wrap"><table class="tbl formset-table">
+    <thead><tr><th>Bereich</th><th>Wochentag</th><th>Von</th><th>Bis</th><th>Löschen</th></tr></thead>
+    <tbody>{% for f in formset %}
+      <tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <td>{{ f.department }}</td><td>{{ f.weekday }}</td><td>{{ f.opens }}</td><td>{{ f.closes }}</td>
+        <td style="text-align:center">{% if f.instance.pk %}<label class="inline-check">{{ f.DELETE }}<span class="sr-only">Löschen</span></label>{% endif %}</td>
+      </tr>
+      {% if f.errors %}<tr><td colspan="5" style="color:var(--danger);font-size:.85rem">{% for field, errs in f.errors.items %}{% for e in errs %}{{ e }} {% endfor %}{% endfor %}</td></tr>{% endif %}
+    {% endfor %}</tbody>
+  </table></div></div>
+  <p class="small muted">Leere Zeilen werden ignoriert. Nach dem Speichern erscheinen drei neue leere Zeilen für weitere Einträge.</p>
+  <div class="sticky-actions"><button class="btn" type="submit">Öffnungszeiten speichern</button></div>
+</form>
+{% endblock %}

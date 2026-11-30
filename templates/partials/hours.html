@@ -1,0 +1,7 @@
+{% now "w" as today_w %}
+<table class="hours">
+  <caption class="sr-only">Öffnungszeiten {{ label }}</caption>
+  {% for row in rows %}
+    <tr{% if row.weekday|add:1|stringformat:'s' == today_w or row.weekday == 6 and today_w == '0' %} class="is-today"{% endif %}><th scope="row">{{ row.day }}</th><td>{{ row.times }}</td></tr>
+  {% endfor %}
+</table>

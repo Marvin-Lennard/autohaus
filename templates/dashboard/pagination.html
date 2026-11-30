@@ -1,0 +1,6 @@
+{% load site_tags %}{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Seiten">
+  {% if page.has_previous %}<a href="?{% query_replace seite=page.previous_page_number %}">‹</a>{% endif %}
+  <span class="is-current">Seite {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{% query_replace seite=page.next_page_number %}">›</a>{% endif %}
+</nav>{% endif %}

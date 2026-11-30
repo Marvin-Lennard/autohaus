@@ -1,0 +1,21 @@
+{% autoescape off %}Guten Tag {{ appointment.first_name }} {{ appointment.last_name }},
+
+{% if appointment.status == "bestaetigt" %}vielen Dank für Ihre Buchung. Ihr Termin ist hiermit bestätigt:{% else %}vielen Dank für Ihre Terminanfrage. Wir haben folgende Angaben erhalten:{% endif %}
+
+Vorgangsnummer: {{ appointment.reference }}
+{% if appointment.department == "workshop" %}Leistung{% else %}Terminart{% endif %}:       {{ appointment.type_label }}
+Wunschtermin:   {{ appointment.date|date:"l, d.m.Y" }}, {{ appointment.time|time:"H:i" }} Uhr
+{% if appointment.vehicle_label %}Fahrzeug:       {{ appointment.vehicle_label }}
+{% endif %}{% if appointment.customer_vehicle %}Ihr Fahrzeug:   {{ appointment.customer_vehicle }}
+{% endif %}
+{% if appointment.status != "bestaetigt" %}WICHTIG: Dies ist noch keine verbindliche Terminzusage. Wir prüfen Ihre Anfrage und bestätigen den Termin in Kürze per E-Mail.
+{% endif %}
+Sie können den Termin nicht wahrnehmen? Bitte geben Sie uns kurz Bescheid{% if site.phone %} unter {{ site.phone }}{% endif %}{% if site.email %} oder per E-Mail an {{ site.email }}{% endif %}.
+
+Freundliche Grüße
+{{ site.company_name }}
+{% if site.address_line %}{{ site.address_line }}
+{% endif %}{{ SITE_URL }}
+
+Diese E-Mail wurde automatisch erstellt.
+{% endautoescape %}

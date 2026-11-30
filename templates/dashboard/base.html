@@ -1,0 +1,60 @@
+{% load static site_tags %}<!doctype html>
+<html lang="de" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Verwaltung{% endblock %} – {{ site.company_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+</head>
+<body class="dash">
+{% with p=request.path %}
+<div class="dash-mobilebar">
+  <strong>{{ site.company_name }}</strong>
+  <button type="button" data-dash-nav aria-controls="dash-side" aria-expanded="false">{% icon 'menu' 24 %}<span class="sr-only">Menü</span></button>
+</div>
+<div class="dash-shell">
+  <aside class="dash-side" id="dash-side" aria-label="Verwaltungsnavigation">
+    <a class="brand" href="{% url 'dashboard:home' %}"><span class="brand-mark" aria-hidden="true">{{ site.company_name|slice:":1"|upper }}</span>Verwaltung</a>
+    <nav>
+      <div><ul>
+        <li><a href="{% url 'dashboard:home' %}" {% if p == '/verwaltung/' %}aria-current="page"{% endif %}>{% icon 'home' 18 %}Übersicht</a></li>
+        {% if dash_can.inquiries %}<li><a href="{% url 'dashboard:inquiries' %}" {% if '/verwaltung/anfragen/' in p %}aria-current="page"{% endif %}>{% icon 'inbox' 18 %}Anfragen{% if dash_new_inquiries %}<span class="count">{{ dash_new_inquiries }}</span>{% endif %}</a></li>{% endif %}
+        {% if dash_can.appointments %}<li><a href="{% url 'dashboard:appointments' %}" {% if '/verwaltung/termine/' in p %}aria-current="page"{% endif %}>{% icon 'calendar' 18 %}Termine{% if dash_new_appointments %}<span class="count">{{ dash_new_appointments }}</span>{% endif %}</a></li>{% endif %}
+      </ul></div>
+      {% if dash_can.vehicles %}<div><h2>Fahrzeughandel</h2><ul>
+        <li><a href="{% url 'dashboard:vehicles' %}" {% if p == '/verwaltung/fahrzeuge/' or '/verwaltung/fahrzeuge/' in p and 'import' not in p %}aria-current="page"{% endif %}>{% icon 'car' 18 %}Fahrzeuge</a></li>
+        {% if dash_can.import %}<li><a href="{% url 'dashboard:vehicle_import' %}" {% if 'import' in p %}aria-current="page"{% endif %}>{% icon 'upload' 18 %}CSV-Import</a></li>{% endif %}
+      </ul></div>{% endif %}
+      {% if dash_can.services or dash_can.types %}<div><h2>Werkstatt</h2><ul>
+        {% if dash_can.services %}<li><a href="{% url 'dashboard:services' %}" {% if '/verwaltung/werkstatt/' in p %}aria-current="page"{% endif %}>{% icon 'tool' 18 %}Leistungen</a></li>{% endif %}
+        {% if dash_can.types %}<li><a href="{% url 'dashboard:appointment_types' %}" {% if 'terminarten' in p %}aria-current="page"{% endif %}>{% icon 'list' 18 %}Terminarten</a></li>{% endif %}
+      </ul></div>{% endif %}
+      {% if dash_can.settings or dash_can.hours or dash_can.closed or dash_can.content %}<div><h2>Website</h2><ul>
+        {% if dash_can.settings %}<li><a href="{% url 'dashboard:settings' %}" {% if 'einstellungen' in p %}aria-current="page"{% endif %}>{% icon 'settings' 18 %}Einstellungen</a></li>{% endif %}
+        {% if dash_can.hours %}<li><a href="{% url 'dashboard:opening_hours' %}" {% if 'oeffnungszeiten' in p %}aria-current="page"{% endif %}>{% icon 'clock' 18 %}Öffnungszeiten</a></li>{% endif %}
+        {% if dash_can.closed %}<li><a href="{% url 'dashboard:closed_days' %}" {% if 'schliesstage' in p %}aria-current="page"{% endif %}>{% icon 'date' 18 %}Schließtage</a></li>{% endif %}
+        {% if dash_can.content %}<li><a href="{% url 'dashboard:highlights' %}" {% if 'vorteile' in p %}aria-current="page"{% endif %}>{% icon 'star' 18 %}Vorteile</a></li>
+        <li><a href="{% url 'dashboard:team' %}" {% if '/team/' in p %}aria-current="page"{% endif %}>{% icon 'users' 18 %}Team</a></li>{% endif %}
+        {% if dash_can.users %}<li><a href="{% url 'dashboard:users' %}" {% if 'benutzer' in p %}aria-current="page"{% endif %}>{% icon 'user' 18 %}Benutzer &amp; Rollen</a></li>{% endif %}
+      </ul></div>{% endif %}
+    </nav>
+    <div class="dash-side__foot">
+      <a href="{% url 'core:home' %}" target="_blank" rel="noopener">{% icon 'external' 18 %}Website ansehen</a>
+      <a href="{% url 'dashboard:password_change' %}">{% icon 'settings' 18 %}Passwort ändern</a>
+      <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">{% icon 'logout' 18 %}Abmelden</button></form>
+      <p style="margin:.75rem .6rem 0">{{ request.user.get_full_name|default:request.user.username }} <span class="badge-role">{{ dash_role }}</span></p>
+    </div>
+  </aside>
+  <main class="dash-main" id="main">
+    {% for m in messages %}<div class="notice {% if m.tags == 'success' %}notice--success{% else %}notice--warn{% endif %}" role="status">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+<script src="{% static 'js/site.js' %}" defer></script>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+</body>
+</html>

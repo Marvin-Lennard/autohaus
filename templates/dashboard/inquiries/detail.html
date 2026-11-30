@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}Anfrage{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div>
+    <p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:inquiries' %}">← Anfragen</a></p>
+    <h1>{{ inquiry.subject }}</h1>
+    <p><span class="pill pill--{{ inquiry.status }}">{{ inquiry.get_status_display }}</span> · {{ inquiry.get_kind_display }} · {{ inquiry.get_department_display }} · {{ inquiry.created_at|date:"d.m.Y H:i" }} Uhr</p>
+  </div>
+  {% if inquiry.status != 'erledigt' and perms.inquiries.change_inquiry %}
+  <form method="post">{% csrf_token %}<button class="btn btn--sm" name="action" value="done">{% icon 'check' 16 %}Als erledigt markieren</button></form>
+  {% endif %}
+</div>
+
+{% if not inquiry.notification_sent %}<div class="notice notice--warn">Die interne E-Mail-Benachrichtigung zu dieser Anfrage konnte nicht versendet werden (E-Mail-Einstellungen prüfen).</div>{% endif %}
+
+<div class="grid-main-side">
+  <div>
+    <section class="card">
+      <h2>Nachricht</h2>
+      <p style="white-space:pre-line">{{ inquiry.message|default:"(keine Nachricht)" }}</p>
+    </section>
+    <section class="card">
+      <h2>Kunde</h2>
+      <dl class="dl">
+        <dt>Name</dt><dd>{{ inquiry.full_name }}</dd>
+        <dt>E-Mail</dt><dd>{% if inquiry.email %}<a href="mailto:{{ inquiry.email }}?subject={{ 'Ihre Anfrage: '|urlencode }}{{ inquiry.subject|urlencode }}">{{ inquiry.email }}</a>{% else %}–{% endif %}</dd>
+        <dt>Telefon</dt><dd>{% if inquiry.phone %}<a href="tel:{{ inquiry.phone }}">{{ inquiry.phone }}</a>{% else %}–{% endif %}</dd>
+        {% if inquiry.callback_time %}<dt>Rückrufzeit</dt><dd>{{ inquiry.callback_time }}</dd>{% endif %}
+        {% if inquiry.vehicle_label %}<dt>Fahrzeug</dt><dd>{% if inquiry.vehicle %}<a href="{% url 'dashboard:vehicle_edit' inquiry.vehicle.pk %}">{{ inquiry.vehicle_label }}</a> <span class="pill pill--{{ inquiry.vehicle.status }}">{{ inquiry.vehicle.get_status_display }}</span>{% else %}{{ inquiry.vehicle_label }} <span class="small muted">(nicht mehr im Bestand)</span>{% endif %}</dd>{% endif %}
+        {% if inquiry.service_label %}<dt>Werkstattleistung</dt><dd>{{ inquiry.service_label }}</dd>{% endif %}
+        <dt>Gesendet von</dt><dd>{{ inquiry.source_url|default:"–" }}</dd>
+        <dt>Datenschutz</dt><dd>bestätigt am {{ inquiry.privacy_consent_at|date:"d.m.Y H:i" }}</dd>
+      </dl>
+      {% if inquiry.kind == 'werkstatt' or inquiry.department == 'workshop' %}<p style="margin:1rem 0 0"><a class="btn btn--outline btn--sm" href="{% url 'bookings:workshop' %}" target="_blank" rel="noopener">Werkstatt-Terminbuchung öffnen</a></p>{% endif %}
+    </section>
+  </div>
+  <aside>
+    <section class="card">
+      <h2>Bearbeitung</h2>
+      <form method="post" novalidate style="display:grid;gap:.9rem">{% csrf_token %}
+        {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+        <button class="btn btn--sm" type="submit">Speichern</button>
+      </form>
+    </section>
+    {% if related %}<section class="card"><h2>Weitere Anfragen</h2><ul class="timeline">{% for r in related %}<li><time>{{ r.created_at|date:"d.m.Y" }}</time><a href="{% url 'dashboard:inquiry_detail' r.pk %}">{{ r.subject }}</a></li>{% endfor %}</ul></section>{% endif %}
+    {% if perms.inquiries.delete_inquiry %}<p class="small"><a href="{% url 'dashboard:inquiry_delete' inquiry.pk %}">Anfrage löschen (DSGVO)</a></p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

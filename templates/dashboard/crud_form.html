@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><p class="small" style="margin:0 0 .3rem"><a href="{{ list_url }}">← {{ title }}</a></p><h1>{% if object %}{{ object }} bearbeiten{% else %}{{ title }}: neu anlegen{% endif %}</h1></div></div>
+<form class="card" method="post" enctype="multipart/form-data" novalidate style="max-width:760px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="form-grid">
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="span-2 btn-row"><button class="btn" type="submit">Speichern</button><a class="btn btn--outline" href="{{ list_url }}">Abbrechen</a></div>
+  </div>
+</form>
+{% endblock %}

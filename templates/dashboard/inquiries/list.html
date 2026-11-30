@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Anfragen{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Kundenanfragen</h1><p>Kontaktformular, Fahrzeuganfragen, Rückrufbitten und Werkstattanfragen</p></div></div>
+
+<nav class="tabs" aria-label="Status">
+  <a href="?" {% if not status and not request.GET.offen %}aria-current="page"{% endif %}>Alle</a>
+  <a href="?offen=1" {% if request.GET.offen %}aria-current="page"{% endif %}>Offen</a>
+  {% for v, l in statuses %}<a href="?status={{ v }}" {% if status == v %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}
+</nav>
+
+<form class="filters-bar" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  {% if request.GET.offen %}<input type="hidden" name="offen" value="1">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Name, E-Mail, Telefon, Betreff, Fahrzeug …" aria-label="Suche">
+  <select name="art" aria-label="Art" data-autosubmit><option value="">Alle Arten</option><option value="fahrzeug" {% if kind == 'fahrzeug' %}selected{% endif %}>Fahrzeugbezogen (inkl. Rückruf)</option>{% for v, l in kinds %}<option value="{{ v }}" {% if kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  {% if departments|length > 1 %}<select name="bereich" aria-label="Bereich" data-autosubmit><option value="">Verkauf &amp; Werkstatt</option>{% for v, l in departments %}<option value="{{ v }}" {% if dept == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn btn--sm" type="submit">Filtern</button>
+</form>
+
+<div class="card" style="padding:0">
+  {% if page.object_list %}
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Eingang</th><th>Von</th><th>Betreff</th><th class="hide-sm">Bezug</th><th>Status</th></tr></thead>
+    <tbody>{% for i in page.object_list %}
+      <tr>
+        <td style="white-space:nowrap">{{ i.created_at|date:"d.m.Y" }}<br><span class="small muted">{{ i.created_at|date:"H:i" }} Uhr</span></td>
+        <td><a href="{% url 'dashboard:inquiry_detail' i.pk %}">{{ i.full_name }}</a><br><span class="small muted">{{ i.get_kind_display }}</span></td>
+        <td>{{ i.subject|truncatechars:60 }}</td>
+        <td class="hide-sm small">{% if i.vehicle_label %}{{ i.vehicle_label|truncatechars:40 }}{% elif i.service_label %}{{ i.service_label }}{% else %}{{ i.get_department_display }}{% endif %}</td>
+        <td><span class="pill pill--{{ i.status }}">{{ i.get_status_display }}</span></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Keine Anfragen gefunden.</p>{% endif %}
+</div>
+{% include "dashboard/pagination.html" %}
+{% endblock %}

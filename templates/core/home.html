@@ -1,0 +1,202 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+
+{# 1–3 · Hero #}
+<section class="hero{% if not site.hero_image and not site.hero_video %} hero--fallback{% endif %}" aria-labelledby="hero-title">
+  <div class="hero__media" aria-hidden="true">
+    {% if site.hero_video %}
+      <video autoplay muted loop playsinline {% if site.hero_image %}poster="{{ site.hero_image.url }}"{% endif %}><source src="{{ site.hero_video.url }}"></video>
+    {% elif site.hero_image %}
+      <img src="{{ site.hero_image.url }}" alt="" fetchpriority="high">
+    {% endif %}
+  </div>
+  <div class="container">
+    <div class="hero__content">
+      <span class="eyebrow">{{ site.company_name }}{% if site.city %} · {{ site.city }}{% endif %}</span>
+      <h1 id="hero-title">{{ site.hero_title }}</h1>
+      {% if site.hero_subtitle %}<p class="lead">{{ site.hero_subtitle }}</p>{% endif %}
+      <div class="btn-row">
+        <a class="btn btn--light" href="{% url 'vehicles:list' %}">Fahrzeuge entdecken {% icon 'arrow' 18 'icon--arrow' %}</a>
+        <a class="btn btn--ghost-light" href="{% url 'workshop:index' %}">Werkstatt &amp; Service</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 4 · Suchbereich #}
+<div class="container quick-search">
+  <form class="quick-search__panel" action="{% url 'vehicles:list' %}" method="get" role="search" aria-label="Fahrzeugsuche">
+    <div class="quick-search__tabs" role="radiogroup" aria-label="Fahrzeugzustand">
+      <label><input type="radio" name="zustand" value="" checked><span>Alle Fahrzeuge</span></label>
+      <label><input type="radio" name="zustand" value="neu"><span>Neuwagen</span></label>
+      <label><input type="radio" name="zustand" value="gebraucht"><span>Gebrauchtwagen</span></label>
+    </div>
+    <div class="quick-search__grid">
+      <div class="field"><label for="qs-make">Hersteller</label>
+        <select id="qs-make" name="marke" data-make-select>{% for v, l in search_form.fields.marke.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="qs-model">Modell</label><select id="qs-model" name="modell" data-model-select><option value="">Alle Modelle</option></select></div>
+      <div class="field"><label for="qs-price">Preis bis</label>
+        <select id="qs-price" name="preis_bis"><option value="">Beliebig</option>
+          <option value="10000">10.000 €</option><option value="15000">15.000 €</option><option value="20000">20.000 €</option><option value="25000">25.000 €</option><option value="30000">30.000 €</option><option value="40000">40.000 €</option><option value="50000">50.000 €</option><option value="75000">75.000 €</option></select></div>
+      <div class="field"><label for="qs-fuel">Kraftstoff</label>
+        <select id="qs-fuel" name="kraftstoff">{% for v, l in search_form.fields.kraftstoff.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn" type="submit">{% icon 'search' 18 %}{{ vehicle_count }} Fahrzeug{{ vehicle_count|pluralize:"e" }} anzeigen</button>
+    </div>
+  </form>
+  {{ search_form.models_by_make|json_script:"models-by-make" }}
+</div>
+
+{# 5 · Aktuelle Angebote #}
+<section class="section" aria-labelledby="offers-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Fahrzeugangebote</span>
+        <h2 id="offers-title">{% if featured %}{{ site.offers_title }}{% else %}Aktuelle Fahrzeuge{% endif %}</h2>
+        {% if site.offers_text %}<p class="lead">{{ site.offers_text }}</p>{% endif %}
+      </div>
+      <a class="link-arrow" href="{% url 'vehicles:list' %}">Alle Fahrzeuge {% icon 'arrow' 18 %}</a>
+    </div>
+    {% if featured or latest %}
+      <div class="vehicle-grid">
+        {% for v in featured %}{% include "partials/vehicle_card.html" %}{% endfor %}
+        {% if not featured %}{% for v in latest %}{% include "partials/vehicle_card.html" %}{% endfor %}{% endif %}
+      </div>
+    {% else %}
+      <div class="empty-state">{% icon 'car' 40 %}<h3>Unser Fahrzeugbestand wird gerade aktualisiert</h3><p class="muted">Sprechen Sie uns gern direkt an – wir beraten Sie persönlich.</p><a class="btn btn--outline" href="{% url 'core:contact' %}">Kontakt aufnehmen</a></div>
+    {% endif %}
+  </div>
+</section>
+
+{# 6 · Neuwagen #}
+{% if new_cars or featured and latest %}
+<section class="section section--mist" aria-labelledby="new-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{% if new_cars %}Neuwagen{% else %}Weitere Angebote{% endif %}</span>
+        <h2 id="new-title">{% if new_cars %}Neu eingetroffen. Bereit für Sie.{% else %}Frisch im Bestand{% endif %}</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'vehicles:list' %}{% if new_cars %}?zustand=neu{% endif %}">{% if new_cars %}Alle Neuwagen{% else %}Alle Fahrzeuge{% endif %} {% icon 'arrow' 18 %}</a>
+    </div>
+    <div class="vehicle-grid">
+      {% if new_cars %}{% for v in new_cars %}{% include "partials/vehicle_card.html" %}{% endfor %}
+      {% else %}{% for v in latest|slice:":3" %}{% include "partials/vehicle_card.html" %}{% endfor %}{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 7 · Zwei Bereiche – ein Haus #}
+<section class="split" aria-label="Unsere Geschäftsbereiche">
+  <a class="split__item{% if not site.hero_image %} split__item--plain{% endif %}" href="{% url 'vehicles:list' %}">
+    {% if site.hero_image %}<img src="{{ site.hero_image.url }}" alt="" loading="lazy">{% endif %}
+    <div class="split__content reveal">
+      <span class="eyebrow">Fahrzeughandel</span>
+      <h2>Neu- und Gebrauchtwagen</h2>
+      <p>Geprüfte Fahrzeuge, transparente Preise und eine Beratung, die sich nach Ihnen richtet.</p>
+      <span class="link-arrow">Zur Fahrzeugbörse {% icon 'arrow' 18 %}</span>
+    </div>
+  </a>
+  <a class="split__item{% if not site.workshop_image %} split__item--plain{% endif %}" href="{% url 'workshop:index' %}">
+    {% if site.workshop_image %}<img src="{{ site.workshop_image.url }}" alt="" loading="lazy">{% endif %}
+    <div class="split__content reveal">
+      <span class="eyebrow">Werkstatt &amp; Service</span>
+      <h2>{{ site.workshop_title }}</h2>
+      <p>{{ site.workshop_intro|truncatechars:160 }}</p>
+      <span class="link-arrow">Zur Werkstatt {% icon 'arrow' 18 %}</span>
+    </div>
+  </a>
+</section>
+
+{# 8 · Werkstattleistungen #}
+{% if services %}
+<section class="section section--dark" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Werkstattleistungen</span>
+        <h2 id="services-title">Service, der Ihr Fahrzeug in Bestform hält</h2>
+      </div>
+      <a class="btn btn--accent" href="{% url 'bookings:workshop' %}">Werkstatttermin vereinbaren</a>
+    </div>
+    <div class="service-grid">
+      {% for s in services %}
+        <a class="service-card reveal" href="{{ s.get_absolute_url }}">
+          <span class="service-card__icon">{% icon s.icon 24 %}</span>
+          <h3>{{ s.name }}</h3>
+          <p>{{ s.short_description|truncatechars:110 }}</p>
+          <span class="link-arrow">Mehr erfahren {% icon 'arrow' 16 %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 9 · Vorteile #}
+{% if highlights %}
+<section class="section" aria-labelledby="advantages-title">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Ihre Vorteile</span><h2 id="advantages-title">Warum {{ site.company_name }}</h2></div></div>
+    <div class="highlights">
+      {% for h in highlights %}<div class="highlight reveal">{% icon h.icon 28 %}<h3>{{ h.title }}</h3><p>{{ h.text }}</p></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 10 · Unternehmen #}
+<section class="section {% if highlights %}section--mist{% endif %}" aria-labelledby="about-title">
+  <div class="container media-text">
+    <div class="media-text__media reveal">
+      {% if site.about_image %}<img src="{{ site.about_image.url }}" alt="{{ site.company_name }}" loading="lazy">{% else %}<div class="media-fallback">{% icon 'image' 48 %}</div>{% endif %}
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">Über uns</span>
+      <h2 id="about-title">{{ site.about_title }}</h2>
+      <div class="prose"><p>{{ site.about_text|truncatewords:70|linebreaksbr }}</p></div>
+      <a class="link-arrow" href="{% url 'core:about' %}">Mehr über uns {% icon 'arrow' 18 %}</a>
+    </div>
+  </div>
+</section>
+
+{# 11 · Kontakt & Termin #}
+<section class="section section--dark" aria-labelledby="cta-title">
+  <div class="container cta-band">
+    <div>
+      <span class="eyebrow">Persönlich für Sie da</span>
+      <h2 id="cta-title">Probefahrt, Beratung oder Werkstatttermin?</h2>
+      <p class="lead">Vereinbaren Sie Ihren Termin bequem online – oder sprechen Sie uns direkt an.</p>
+      <ul class="contact-lines" style="margin-top:2rem">
+        {% if site.phone %}<li>{% icon 'phone' 20 %}<a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></li>{% endif %}
+        {% if site.email %}<li>{% icon 'mail' 20 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        {% if whatsapp_default_url %}<li>{% icon 'whatsapp' 20 %}<a href="{{ whatsapp_default_url }}" target="_blank" rel="noopener noreferrer" data-wa>WhatsApp-Nachricht senden</a></li>{% endif %}
+      </ul>
+    </div>
+    <div class="cta-band__actions">
+      <a class="btn btn--accent btn--block" href="{% url 'bookings:sales' %}">{% icon 'car' 18 %}Probefahrt &amp; Beratung</a>
+      <a class="btn btn--ghost-light btn--block" href="{% url 'bookings:workshop' %}">{% icon 'tool' 18 %}Werkstatttermin anfragen</a>
+      <a class="btn btn--ghost-light btn--block" href="{% url 'core:contact' %}">{% icon 'mail' 18 %}Nachricht schreiben</a>
+    </div>
+  </div>
+</section>
+
+{# 12 · Standort #}
+<section class="section" aria-labelledby="location-title">
+  <div class="container location">
+    <div>
+      <span class="eyebrow">Standort &amp; Anfahrt</span>
+      <h2 id="location-title">So finden Sie uns</h2>
+      {% if site.has_address %}<p class="lead">{{ site.street }}<br>{{ site.postal_code }} {{ site.city }}</p>{% endif %}
+      {% if opening_hours.any %}
+        <h3 style="margin-top:2rem">Verkauf</h3>{% include "partials/hours.html" with rows=opening_hours.sales label="Verkauf" %}
+        <h3 style="margin-top:1.5rem">Werkstatt</h3>{% include "partials/hours.html" with rows=opening_hours.workshop label="Werkstatt" %}
+      {% else %}
+        <p><span class="placeholder-note">Öffnungszeiten im Verwaltungsbereich hinterlegen</span></p>
+      {% endif %}
+    </div>
+    <div>{% include "partials/map.html" %}</div>
+  </div>
+</section>
+{% endblock %}

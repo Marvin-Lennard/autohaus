@@ -1,0 +1,1 @@
+{% autoescape off %}[{{ appointment.get_department_display }}] {% if appointment.status == "bestaetigt" %}Neuer Termin{% else %}Neue Terminanfrage{% endif %} {{ appointment.date|date:"d.m.Y" }} {{ appointment.time|time:"H:i" }} – {{ appointment.type_label }}{% endautoescape %}

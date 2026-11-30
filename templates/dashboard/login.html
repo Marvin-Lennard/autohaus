@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Anmeldung – Verwaltung</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}"><link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="dash">
+  <div class="login-wrap">
+    <form class="login-card" method="post" novalidate>
+      {% csrf_token %}
+      <p class="brand" style="margin-bottom:1.5rem"><span class="brand-mark" aria-hidden="true">{{ site.company_name|slice:":1"|upper }}</span>{{ site.company_name }}</p>
+      <h1 style="font-size:1.5rem">Verwaltung</h1>
+      <p class="muted small">Bitte melden Sie sich an.</p>
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      <div style="display:grid;gap:1rem">
+        <div class="field"><label for="id_username">Benutzername</label><input type="text" name="username" id="id_username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}"></div>
+        <div class="field"><label for="id_password">Passwort</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn--block" type="submit">Anmelden</button>
+      </div>
+      <p class="small muted" style="margin:1.5rem 0 0"><a href="{% url 'core:home' %}">← Zur Website</a></p>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% load site_tags %}{% with img=v.main_image %}
+<article class="vehicle-card reveal{% if v.status == 'verkauft' %} is-sold{% endif %}">
+  <div class="vehicle-card__media">
+    {% if img %}
+      <img src="{{ img.card.url|default:img.image.url }}" alt="{{ img.alt }}" loading="lazy" width="900" height="563">
+    {% else %}
+      <div class="vehicle-placeholder">{% icon 'car' 64 %}<span class="sr-only">Noch kein Bild vorhanden</span></div>
+    {% endif %}
+    <div class="vehicle-card__badges">
+      <span class="badge {% if v.is_new %}badge--dark{% else %}badge--light{% endif %}">{{ v.get_condition_display }}</span>
+      {% if v.is_featured %}<span class="badge badge--accent">Angebot</span>{% endif %}
+      {% if v.status == 'reserviert' %}<span class="badge badge--light">Reserviert</span>{% endif %}
+      {% if v.is_demo %}<span class="badge badge--demo">Beispiel</span>{% endif %}
+    </div>
+  </div>
+  <div class="vehicle-card__body">
+    <p class="vehicle-card__make">{{ v.make }}</p>
+    <h3 class="vehicle-card__title"><a href="{{ v.get_absolute_url }}">{{ v.model }}</a></h3>
+    <p class="vehicle-card__variant">{{ v.variant|default:v.get_body_type_display }}</p>
+    <ul class="facts">
+      <li title="Erstzulassung">{% icon 'date' 16 %}{% if v.first_registration %}EZ {{ v.first_registration|date:"m/Y" }}{% else %}Neufahrzeug{% endif %}</li>
+      <li title="Kilometerstand">{% icon 'gauge' 16 %}{{ v.mileage_km|de_number }} km</li>
+      <li title="Kraftstoff">{% icon 'fuel' 16 %}{{ v.get_fuel_display }}</li>
+      <li title="Getriebe">{% icon 'gear' 16 %}{{ v.get_transmission_display }}</li>
+      {% if v.power_kw %}<li title="Leistung">{% icon 'bolt' 16 %}{{ v.power_kw }} kW ({{ v.power_ps }} PS)</li>{% endif %}
+    </ul>
+    <div class="vehicle-card__foot">
+      <p class="price" style="margin:0">{{ v.price|euro }}<span class="price-note">{{ v.vat_label }}</span></p>
+      <span class="vehicle-card__cta" aria-hidden="true">Details ansehen {% icon 'arrow' 16 'icon--arrow' %}</span>
+    </div>
+    {% if v.has_consumption_data %}
+      <p class="vehicle-card__consumption">
+        {% if v.consumption_combined is not None %}Verbrauch komb.: {{ v.consumption_combined|de_number:1 }} l/100 km · {% endif %}
+        {% if v.power_consumption_combined is not None %}Stromverbr. komb.: {{ v.power_consumption_combined|de_number:1 }} kWh/100 km · {% endif %}
+        {% if v.co2_emissions is not None %}CO₂ komb.: {{ v.co2_emissions }} g/km{% endif %}
+        {% if v.co2_class %} · CO₂-Klasse: {{ v.co2_class }}{% endif %}
+      </p>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}

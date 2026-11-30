@@ -1,0 +1,4 @@
+{% comment %}Gemeinsame Formularteile: Sammelfehler, Spam-Schutz (unsichtbar), Datenschutz-Checkbox.{% endcomment %}
+{% if form.non_field_errors %}<div class="form-errors span-2" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<div class="hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Bitte leer lassen</label>{{ form.website }}</div>
+{{ form.form_ts }}

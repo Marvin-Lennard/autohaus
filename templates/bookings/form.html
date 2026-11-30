@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% load site_tags %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{% url 'core:home' %}">Startseite</a></li><li><a href="{% url 'bookings:choose' %}">Termin vereinbaren</a></li><li aria-current="page">{% if is_sales %}Fahrzeugverkauf{% else %}Werkstatt &amp; Service{% endif %}</li></ol>
+    <span class="eyebrow">{% if is_sales %}Fahrzeugverkauf{% else %}Werkstatt &amp; Service{% endif %}</span>
+    <h1>{% if is_sales %}Probefahrt &amp; Beratung vereinbaren{% else %}Werkstatttermin anfragen{% endif %}</h1>
+    <p class="lead">{% if is_sales %}{% if auto_confirm %}Wählen Sie einen freien Termin – Sie erhalten sofort eine Bestätigung per E-Mail.{% else %}Wählen Sie Ihren Wunschtermin – wir bestätigen ihn kurzfristig per E-Mail.{% endif %}{% else %}Wählen Sie Ihren Wunschtermin. Werkstatttermine sind zunächst Anfragen und werden nach Prüfung durch unsere Werkstatt verbindlich bestätigt.{% endif %}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container booking-layout">
+    {% if not has_types %}
+      <div class="notice notice--warn">Für diesen Bereich sind derzeit keine Termine online buchbar. Bitte kontaktieren Sie uns {% if site.phone %}telefonisch unter <a href="tel:{{ site.phone_link }}">{{ site.phone }}</a> oder {% endif %}über das <a href="{% url 'core:contact' %}">Kontaktformular</a>.</div>
+    {% else %}
+    <form method="post" enctype="multipart/form-data" novalidate data-once>
+      {% csrf_token %}
+      {% include "partials/form_meta.html" %}
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">1</span>{% if is_sales %}Terminart{% else %}Gewünschte Leistung{% endif %}</legend>
+        <div class="form-grid">
+          {% include "partials/field.html" with field=form.appointment_type span=True %}
+          {% if is_sales %}{% include "partials/field.html" with field=form.vehicle span=True %}{% endif %}
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">2</span>Datum &amp; Uhrzeit</legend>
+        <div class="calendar" data-booking data-department="{{ department }}" data-days-url="{% url 'bookings:api_days' %}" data-slots-url="{% url 'bookings:api_slots' %}" hidden>
+          <div class="calendar__head">
+            <button type="button" data-cal-prev aria-label="Vorheriger Monat">{% icon 'chevron' 18 %}</button>
+            <strong data-cal-title aria-live="polite"></strong>
+            <button type="button" data-cal-next aria-label="Nächster Monat">{% icon 'chevron' 18 %}</button>
+          </div>
+          <div class="calendar__grid" role="group" aria-label="Datum wählen"></div>
+          <p class="slots-hint" data-slots-hint aria-live="polite"></p>
+          <div class="slots" data-slots role="group" aria-label="Uhrzeit wählen"></div>
+        </div>
+        <div class="form-grid" data-native-datetime>
+          <div class="field{% if form.date.errors %} has-error{% endif %}">
+            <label for="{{ form.date.id_for_label }}">Wunschdatum <span class="req">*</span></label>
+            <input type="date" name="date" id="{{ form.date.id_for_label }}" value="{{ form.date.value|default:''|stringformat:'s' }}" min="{{ min_date }}" max="{{ max_date }}">
+          </div>
+          {% include "partials/field.html" with field=form.time %}
+        </div>
+        {% for e in form.date.errors %}<p class="error" role="alert" style="color:var(--danger)">{{ e }}</p>{% endfor %}
+        {% for e in form.time.errors %}<p class="error" role="alert" style="color:var(--danger)">{{ e }}</p>{% endfor %}
+        <noscript><p class="form-note">Ohne JavaScript können wir freie Zeiten nicht anzeigen. Bitte rufen Sie uns an{% if site.phone %}: {{ site.phone }}{% endif %}.</p></noscript>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">3</span>Ihre Kontaktdaten</legend>
+        <div class="form-grid">
+          {% include "partials/field.html" with field=form.first_name %}
+          {% include "partials/field.html" with field=form.last_name %}
+          {% include "partials/field.html" with field=form.phone %}
+          {% include "partials/field.html" with field=form.email %}
+          {% if is_sales %}{% include "partials/field.html" with field=form.message span=True %}{% endif %}
+        </div>
+      </fieldset>
+
+      {% if not is_sales %}
+      <fieldset class="form-section">
+        <legend><span class="step-num">4</span>Ihr Fahrzeug &amp; Anliegen</legend>
+        <div class="form-grid">
+          {% include "partials/field.html" with field=form.car_make %}
+          {% include "partials/field.html" with field=form.car_model %}
+          {% include "partials/field.html" with field=form.car_first_registration %}
+          {% include "partials/field.html" with field=form.car_license_plate %}
+          {% include "partials/field.html" with field=form.car_mileage %}
+          <div></div>
+          {% include "partials/field.html" with field=form.message span=True %}
+          <div class="field span-2{% if form.images.errors %} has-error{% endif %}">
+            <label for="{{ form.images.id_for_label }}">{{ form.images.label }}</label>
+            <div class="file-drop">{% icon 'upload' 24 %}<p style="margin:.5rem 0">Fotos z. B. von Schäden oder Warnleuchten (JPG, PNG, WebP, max. 15 MB je Bild)</p>{{ form.images }}</div>
+            {% for e in form.images.errors %}<small class="error" role="alert">{{ e }}</small>{% endfor %}
+          </div>
+        </div>
+      </fieldset>
+      {% endif %}
+
+      <div class="form-grid">
+        {% include "partials/privacy_field.html" %}
+        <div class="span-2"><button class="btn btn--accent" type="submit">{% if is_sales and auto_confirm %}Termin verbindlich buchen{% else %}Terminanfrage senden{% endif %} {% icon 'arrow' 18 'icon--arrow' %}</button></div>
+      </div>
+    </form>
+
+    <aside class="summary-card" aria-label="Zusammenfassung">
+      <h2 style="font-size:1.15rem">Ihre Auswahl</h2>
+      <dl>
+        <div><dt>Bereich</dt><dd>{% if is_sales %}Fahrzeugverkauf{% else %}Werkstatt &amp; Service{% endif %}</dd></div>
+        <div><dt>{% if is_sales %}Terminart{% else %}Leistung{% endif %}</dt><dd data-sum-type>–</dd></div>
+        {% if is_sales %}<div><dt>Fahrzeug</dt><dd data-sum-vehicle>{% if vehicle %}{{ vehicle.full_title }}{% else %}Kein bestimmtes Fahrzeug{% endif %}</dd></div>{% endif %}
+        <div><dt>Termin</dt><dd data-sum-date>–</dd></div>
+      </dl>
+      <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
+      <p class="small muted" style="margin:0">{% if is_sales and auto_confirm %}Sie erhalten sofort eine Bestätigung per E-Mail.{% else %}Nach dem Absenden erhalten Sie eine Eingangsbestätigung. Verbindlich wird der Termin erst mit unserer Bestätigung.{% endif %}</p>
+      {% if site.phone %}<p class="small" style="margin:1rem 0 0">Fragen? <a href="tel:{% if is_sales %}{{ site.phone_link }}{% else %}{{ site.phone_workshop_link }}{% endif %}">{% if is_sales %}{{ site.phone }}{% else %}{{ site.phone_workshop_display }}{% endif %}</a></p>{% endif %}
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

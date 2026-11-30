@@ -1,0 +1,80 @@
+{% extends "dashboard/base.html" %}{% load site_tags %}
+{% block title %}{% if category %}{{ category.name }}{% else %}Neue Leistung{% endif %}{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div>
+    <p class="small" style="margin:0 0 .3rem"><a href="{% url 'dashboard:services' %}">← Werkstattleistungen</a></p>
+    <h1>{% if category %}{{ category.name }}{% else %}Neue Werkstattleistung{% endif %}</h1>
+    {% if category %}<p>{% if category.is_public %}<span class="pill pill--on">Öffentlich sichtbar</span>{% else %}<span class="pill pill--off">Nicht öffentlich</span>{% endif %}</p>{% endif %}
+  </div>
+  {% if category %}<div class="btn-row">
+    <a class="btn btn--outline btn--sm" href="{{ category.get_absolute_url }}" target="_blank" rel="noopener">{% icon 'eye' 16 %}Vorschau</a>
+    {% if perms.workshop.delete_servicecategory %}<a class="btn btn--outline btn--sm" href="{% url 'dashboard:service_delete' category.pk %}">{% icon 'trash' 16 %}Löschen</a>{% endif %}
+  </div>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.errors or items.non_form_errors or faqs.non_form_errors %}<div class="form-errors">Bitte prüfen Sie die markierten Felder.</div>{% endif %}
+  <fieldset class="fieldset"><legend>Allgemein</legend>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.icon %}
+      {% include "partials/field.html" with field=form.is_active %}
+      {% include "partials/field.html" with field=form.order %}
+      {% include "partials/field.html" with field=form.short_description span=True %}
+      {% include "partials/field.html" with field=form.image span=True %}
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset"><legend>Einzelleistungen</legend>
+    <p class="help-box" style="margin-top:0">Haken bei „Wird angeboten“ nur setzen, wenn die Leistung tatsächlich erbracht wird. Nicht angebotene Leistungen erscheinen nicht auf der Website.</p>
+    {{ items.management_form }}
+    {% for e in items.non_form_errors %}<p class="error" style="color:var(--danger)">{{ e }}</p>{% endfor %}
+    <div class="table-wrap"><table class="tbl formset-table">
+      <thead><tr><th>Leistung</th><th>Kurzbeschreibung (optional)</th><th>Angeboten</th><th>Reihenf.</th><th>Löschen</th></tr></thead>
+      <tbody>{% for f in items %}
+        <tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+          <td>{{ f.name }}{% for e in f.name.errors %}<small class="error" style="color:var(--danger)">{{ e }}</small>{% endfor %}</td>
+          <td>{{ f.description }}</td>
+          <td style="text-align:center"><label class="inline-check">{{ f.is_active }}<span class="sr-only">Wird angeboten</span></label></td>
+          <td style="width:90px">{{ f.order }}</td>
+          <td style="text-align:center">{% if f.instance.pk %}<label class="inline-check">{{ f.DELETE }}<span class="sr-only">Löschen</span></label>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </fieldset>
+
+  <fieldset class="fieldset"><legend>Inhalte der Detailseite</legend>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.description %}
+      {% include "partials/field.html" with field=form.scope %}
+      {% include "partials/field.html" with field=form.benefits %}
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset"><legend>Häufige Fragen (FAQ)</legend>
+    {{ faqs.management_form }}
+    <div style="display:grid;gap:1rem">
+    {% for f in faqs %}
+      <div class="form-grid" style="border-bottom:1px solid var(--line);padding-bottom:1rem">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        {% include "partials/field.html" with field=f.question span=True %}
+        {% include "partials/field.html" with field=f.answer %}
+        {% include "partials/field.html" with field=f.is_active %}
+        <div class="btn-row" style="align-items:center">{% include "partials/field.html" with field=f.order %}{% if f.instance.pk %}<label class="inline-check">{{ f.DELETE }} Löschen</label>{% endif %}</div>
+      </div>
+    {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset"><legend>Suchmaschinen (optional)</legend>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.slug %}
+      {% include "partials/field.html" with field=form.meta_title %}
+      {% include "partials/field.html" with field=form.meta_description span=True %}
+    </div>
+  </fieldset>
+
+  <div class="sticky-actions"><button class="btn" type="submit">Speichern</button><a class="btn btn--outline" href="{% url 'dashboard:services' %}">Abbrechen</a></div>
+</form>
+{% endblock %}
