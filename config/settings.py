@@ -46,6 +46,7 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list(
     "DJANGO_ALLOWED_HOSTS",
     "localhost,127.0.0.1,testserver,autohaus-aogx.onrender.com"
+)
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 
 # Öffentliche Basis-URL (für E-Mails, Sitemap, strukturierte Daten)
